@@ -1,2 +1,2 @@
 # Reversi
-Reversi game for Software Development Methods course
+Reversi game for Software Development Methods course!
