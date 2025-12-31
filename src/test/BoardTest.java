@@ -35,4 +35,15 @@ class BoardTest {
         // Verify the change
         assertEquals(1, board.getPiece(2, 2), "cell (2,2) should be black after update");
     }
+
+    @Test
+    void testBoundaryChecks() {
+        Board board = new Board();
+
+        // Expect invalid coordinates to return a distinct value (e.g., -1)
+        // or ensure validation logic works
+        assertFalse(board.isValidCell(-1, 0), "Negative row should be invalid");
+        assertFalse(board.isValidCell(0, 8), "Column 8 should be invalid");
+        assertTrue(board.isValidCell(0, 0), "0,0 should be valid");
+    }
 }

@@ -47,6 +47,9 @@ public class Board {
     }
 
     public int getPiece(int r, int c) {
+        if (!isValidCell(r, c)) {
+            return -1; // Return error code for invalid access
+        }
         return grid[r][c];
     }
 
@@ -58,5 +61,12 @@ public class Board {
      */
     public void setPiece(int r, int c, int playerID) {
         grid[r][c] = playerID;
+    }
+
+    /**
+     * Checks if a coordinate is within board boundaries
+     */
+    public boolean isValidCell(int r, int c) {
+        return r >= 0 && r < ROWS && c >= 0 && c < COLS;
     }
 }
