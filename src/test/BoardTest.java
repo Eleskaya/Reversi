@@ -25,4 +25,14 @@ class BoardTest {
         assertEquals(2, board.getPieceCount(1), "Should start with 2 black pieces");
         assertEquals(2, board.getPieceCount(2), "Should start with 2 white pieces");
     }
+
+    @Test
+    void testStateUpdate() {
+        Board board = new Board();
+        // Modify the state
+        board.setPiece(2, 2, 1); // Set (2,2) to black
+
+        // Verify the change
+        assertEquals(1, board.getPiece(2, 2), "cell (2,2) should be black after update");
+    }
 }

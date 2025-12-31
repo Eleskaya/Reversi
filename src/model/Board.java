@@ -49,4 +49,14 @@ public class Board {
     public int getPiece(int r, int c) {
         return grid[r][c];
     }
+
+    /**
+     * Updates the state of a specific cell.
+     * @param r Row index
+     * @param c Column index
+     * @param playerID The player identifier (0=empty, 1=black, 2=white)
+     */
+    public void setPiece(int r, int c, int playerID) {
+        grid[r][c] = playerID;
+    }
 }
