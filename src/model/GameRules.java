@@ -1,0 +1,95 @@
+package model;
+
+/**
+ * Static utility class responsible for enforcing Reversi rules.
+ * <p>
+ *     <strong>Design choice (pure functions):</strong>
+ *     The methods here are static and stateless. They take the board state as input
+ *     and return a result without modifying the board.
+ *     This makes testing easier and reduces side effects.
+ * </p>
+ */
+public class GameRules {
+
+    // Direction vectors: {row_delta, col_delta}
+    //  .   .   .   .   .   .   .   .
+    //  .   .  N/W  N  N/E  .   .   .
+    //  .   .   W  [x]  E   .   .   .
+    //  .   .  S/W  S  S/E  .   .   .
+    //  .   .   .   .   .   .   .   .
+
+    // [x] is the central piece
+    // its neighbors are the cells reachable by making ONE step from [x] following
+    // any of the 8 directions (named as cardinal points of a compass for clarity)
+    // e.g the NORTH-WEST (N/W) neighbor is the one reachable by moving:
+    // one row upwards (-1)
+    // one column backwards (-1)
+
+    private static final int[][] DIRECTIONS = {
+            // Directions are listed below starting from NW and proceeding clockwise
+
+            {-1, -1},   // N/W
+            {-1, 0},    // N
+            {-1, 1},    // N/E
+            {0, 1},     // E
+            {1, 1},     // S/E
+            {1, 0},     // S
+            {1, -1},    // S/W
+            {0, -1}     // W
+    };
+
+    /**
+     * Determines if a move is valid for the given player.
+     * <p>
+     *     A move is valid if:
+     *     1. The cell is empty.
+     *     2. It "sandwiches" opponent pieces in at least one direction.
+     * </p>
+     */
+    public static boolean isValidMove(Board board, int r, int c, int player) {
+        // 1. Check basic constraints
+        if (!board.isValidCell(r, c) || board.getPiece(r, c) != 0) {
+            return false;
+        }
+
+        // 2. Check all 8 directions
+        int opponent = (player == 1) ? 2 : 1;
+
+        for (int[] dir : DIRECTIONS) {
+            if (checkDirection(board, r, c, dir[0], dir[1], player, opponent)) {
+                return true; // As soon as one direction is valid, the move is valid
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Helper: scans a specific direction for a "sandwich"
+     * Logic: must find at least one opponent piece, followed by self piece.
+     */
+    private static boolean checkDirection(Board board, int r, int c, int dRow, int dCol, int player, int opponent) {
+        int rCurr = r + dRow;
+        int cCurr = c + dCol;
+        boolean foundOpponent = false;
+
+        while (board.isValidCell(rCurr, cCurr)) {
+            int piece = board.getPiece(rCurr, cCurr); // Check current piece
+
+            if (piece == opponent) {
+                foundOpponent = true;
+            } else if (piece == player) {
+                // Found own piece. Valid ONLY if at least one opponent was found before own piece.
+                return foundOpponent;
+            } else {
+                // Empty cell (0). Break sequence.
+                return false;
+            }
+
+            // Move further in direction
+            rCurr += dRow;
+            cCurr += dCol;
+        }
+
+        return false; // Hit wall
+    }
+}
