@@ -1,5 +1,6 @@
 package ui;
 
+import model.Board; // import model
 import javax.swing.*;
 import java.awt.*;
 
@@ -21,12 +22,25 @@ public class GameFrame extends JFrame {
         setSize(UIConstants.WINDOW_WIDTH, UIConstants.WINDOW_HEIGHT);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null); // Center on screen
-        setResizable(false); // Cannot make full screen (yet)
+        setResizable(true); 
 
         // Set the background color of the content pane
         getContentPane().setBackground(UIConstants.BG_COLOR);
 
         // Layout manager (BorderLayout is best for main windows)
         setLayout(new BorderLayout());
+
+        // --- NEW CODE STARTS HERE ---
+
+        // 1. Initialize the model
+        Board board = new Board();
+
+        // 2. Initialize the view (injecting the model)
+        BoardPanel boardPanel = new BoardPanel(board);
+
+        // 3. Add to the center of the window
+        add(boardPanel, BorderLayout.CENTER);
+
+        // --- NEW CODE ENDS HERE ---
     }
 }
