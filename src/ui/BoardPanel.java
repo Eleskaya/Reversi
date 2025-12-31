@@ -1,17 +1,66 @@
 package ui;
 
 import model.Board;
+import model.GameRules;
 import model.GameSettings; // To access Singleton settings
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.MouseAdapter; // Import mouse handling
+import java.awt.event.MouseEvent;
 
 public class BoardPanel extends JPanel {
     private final Board board;
+    private int currentPlayer = 1; // 1=black, 2=white (start with black)
 
     public BoardPanel(Board board) {
         this.board = board;
         // Set a default background (behind the board)
         setBackground(UIConstants.PANEL_COLOR);
+
+        // --- NEW: add mouse listener ---
+        addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                handleInput(e.getX(), e.getY());
+            }
+        });
+    }
+
+    /**
+     * Handles the user interaction cycle.
+     */
+    private void handleInput(int x, int y) {
+        // 1. Calculate cell size
+        int w = getWidth();
+        int h = getHeight();
+        int cellSize = Math.min(w, h) / Board.ROWS;
+        int xOffset = (w - (cellSize * Board.COLS))/ 2;
+        int yOffset = (h - (cellSize * Board.ROWS))/ 2;
+
+        // 2. Convert pixel -> grid coordinates
+        // Subtract offset first, then divide by size
+        int col = (x - xOffset) / cellSize;
+        int row = (y - yOffset) / cellSize;
+
+        // 3. Game logic check
+        if (GameRules.isValidMove(board, row, col, currentPlayer)) {
+
+            // A. Execute move (place and flip)
+            GameRules.processMove(board, row, col, currentPlayer);
+
+            // B. Switch player
+            currentPlayer = (currentPlayer == 1) ? 2 : 1;
+
+            // C. Update UI (redraw the screen)
+            repaint();
+
+            // Debugging
+            System.out.println("Move made at " + row + ", " + col +". Next turn: " + currentPlayer);
+        } else {
+            // Provide feedback (beep)
+            Toolkit.getDefaultToolkit().beep();
+            System.out.println("Invalid move at " + row + ", " + col);
+        }
     }
 
     /**

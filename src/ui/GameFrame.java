@@ -22,7 +22,7 @@ public class GameFrame extends JFrame {
         setSize(UIConstants.WINDOW_WIDTH, UIConstants.WINDOW_HEIGHT);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null); // Center on screen
-        setResizable(true); 
+        setResizable(true);
 
         // Set the background color of the content pane
         getContentPane().setBackground(UIConstants.BG_COLOR);
