@@ -285,4 +285,14 @@ public class BoardPanel extends JPanel {
         }
         repaint();
     }
+
+    /**
+     * Resets the game state and switches to the game view.
+     * Called when "New game" is clicked or settings change.
+     */
+    public void resetGame() {
+        board.reset();
+        currentPlayer = 1;
+        updateGameState();
+    }
 }
