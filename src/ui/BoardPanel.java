@@ -15,11 +15,14 @@ public class BoardPanel extends JPanel {
     private int currentPlayer = 1; // 1=black, 2=white (start with black)
     private InfoPanel infoPanel;
 
+    // UI Constants
+    private static final int FRAME_SIZE = 30; // width of the wooden border
+
     public BoardPanel(Board board, InfoPanel infoPanel) {
         this.board = board;
         this.infoPanel = infoPanel;
         // Set a default background (behind the board)
-        setBackground(UIConstants.PANEL_COLOR);
+        setBackground(UIConstants.BG_COLOR);
 
         addMouseListener(new MouseAdapter() {
             @Override
@@ -31,21 +34,29 @@ public class BoardPanel extends JPanel {
 
     /**
      * Handles the user interaction cycle.
+     *
+     * NOTE: some variables have been removed or redesigned to accomodate variation of dimensions
+     * due to the introduction of the board frame.
      */
     private void handleInput(int x, int y) {
-        // 1. Calculate cell size
+        // 1. Calculate actual board area (inside the frame)
         int w = getWidth();
         int h = getHeight();
-        int cellSize = Math.min(w, h) / Board.ROWS;
-        int xOffset = (w - (cellSize * Board.COLS))/ 2;
-        int yOffset = (h - (cellSize * Board.ROWS))/ 2;
+        int boardSize = Math.min(w, h) - (FRAME_SIZE * 2);
+        int startX = (w - boardSize) / 2; // CENTER HORIZONTALLY
+        int startY = (h - boardSize) / 2; // CENTER VERTICALLY
+        int cellSize = boardSize / Board.ROWS;
 
-        // 2. Convert pixel -> grid coordinates
-        // Subtract offset first, then divide by size
-        int col = (x - xOffset) / cellSize;
-        int row = (y - yOffset) / cellSize;
+        // 2. Check if click is inside the board
+        if (x < startX || x > startX + boardSize || y < startY || y > startY + boardSize) {
+            return; // clicked on the wooden frame. Ignore
+        }
 
-        // 3. Game logic check
+        // 3. Convert pixel -> grid coordinates
+        int col = (x - startX) / cellSize;
+        int row = (y - startY) / cellSize;
+
+        // 4. Game logic check
         if (GameRules.isValidMove(board, row, col, currentPlayer)) {
 
             // A. Execute move (place and flip)
@@ -54,10 +65,6 @@ public class BoardPanel extends JPanel {
             // B. Handle turn switching (Pass/game over)
             changeTurn();
 
-            // Note: removed the repaint() and infoPanel update here because changeTurn()
-            // now handles them
-
-            // Note: removed also debugging lines for now.
         } else {
             // Provide feedback (beep)
             Toolkit.getDefaultToolkit().beep();
@@ -85,27 +92,44 @@ public class BoardPanel extends JPanel {
 
         // Dynamic resizing: calculate cell size based on smallest dimension
         // This ensures the board stays square even if the window is resized
-        int cellSize = Math.min(w, h) / Board.ROWS;
+        int boardSize = Math.min(w, h) - (FRAME_SIZE * 2);
 
         // Centering logic: calculate offsets to keep board in the middle
-        int xOffset = (w - (cellSize * Board.COLS)) / 2;
-        int yOffset = (h - (cellSize * Board.ROWS)) / 2;
+        int startX = (w - boardSize) / 2;
+        int startY = (h - boardSize) / 2;
 
-        // 1. Draw the background
+        // 2. Draw wooden frame and coordinates
+        drawFrame(g2, startX - FRAME_SIZE, startY - FRAME_SIZE, boardSize + (FRAME_SIZE*2), boardSize + (FRAME_SIZE*2));
+
+        int cellSize = boardSize / Board.ROWS;
+        drawCoordinates(g2, startX, startY, cellSize, boardSize);
+
+        // 3. Draw board background
+        // Clip graphics so as not to draw over the frame
+        Shape oldClip = g2.getClip();
+        g2.setClip(startX, startY, boardSize, boardSize);
+
         Color[] theme = GameSettings.getInstance().getThemeColors();
-        g2.setColor(theme[0]);
-        g2.fillRect(xOffset, yOffset, cellSize * Board.COLS, cellSize * Board.ROWS);
+        GradientPaint gp = new GradientPaint(startX, startY, theme[0], startX, startX + boardSize, theme[1]);
+        g2.setPaint(gp);
+        g2.fillRect(startX, startY, boardSize, boardSize);
 
-        // 2. Loop through every cell to draw grid lines and pieces
+        // 4. Loop through every cell to draw grid lines and pieces
         for (int r = 0; r < Board.ROWS; r++) {
             for (int c = 0; c < Board.COLS; c++) {
                 // Calculate pixel coordinates for this cell
-                int x = xOffset + c * cellSize;
-                int y = yOffset + r * cellSize;
+                int x = startX + c * cellSize;
+                int y = startY + r * cellSize;
 
                 // Draw grid lines
                 g2.setColor(new Color(0, 0, 0, 50)); // Semi-transparent black
                 g2.drawRect(x, y, cellSize, cellSize);
+
+                // Star points (Reversi standard dots)
+                if ((r == 1 || r == 5) && (c == 1 || c == 5)) {
+                    g2.setColor(new Color(0, 0, 0, 100));
+                    g2.fillOval(x + cellSize - 4, y + cellSize - 4, 8, 8);
+                }
 
                 // Draw piece
                 int piece = board.getPiece(r, c);
@@ -124,6 +148,7 @@ public class BoardPanel extends JPanel {
                     }
                 }
             }
+            g2.setClip(oldClip); // Restore clip to draw outside if needed
         }
     }
 
@@ -210,6 +235,52 @@ public class BoardPanel extends JPanel {
             // Switch turn back to the human
             changeTurn();
             repaint();
+        }
+    }
+
+    private void drawFrame(Graphics2D g2, int x, int y, int w, int h) {
+        // Classic wood gradient
+        Color woodDark = new Color(70, 40, 20);
+        Color woodLight = new Color(110, 65, 35);
+        GradientPaint framePaint = new GradientPaint(x, y, woodLight, x + w, y + h, woodDark);
+
+        g2.setPaint(framePaint);
+        g2.fillRect(x, y, w, h);
+
+        // Inner shadow for depth
+        g2.setColor(new Color(0,0,0,100));
+        g2.drawRect(x + FRAME_SIZE, y + FRAME_SIZE, w - (FRAME_SIZE *2), h - (FRAME_SIZE *2));
+
+        // Outer highlight
+        g2.setColor(new Color(255,255,255,50));
+        g2.drawRect(x, y, w, h);
+    }
+
+    private void drawCoordinates(Graphics2D g2, int startX, int startY, int cellSize, int boardSize) {
+        g2.setColor(new Color(220,180,50)); // Gold text
+        g2.setFont(new Font("SansSerif", Font.BOLD, 12));
+        FontMetrics fm = g2.getFontMetrics();
+
+        char[] letters = {'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'};
+
+        for (int i=0; i<8; i++) {
+            // Draw letters (top/bottom)
+            String l = String.valueOf(letters[i]);
+            int lx = startX + (i * cellSize) + (cellSize - fm.stringWidth(l)) / 2;
+            int lyTop = startY - 10;
+            int lyBot = startY + boardSize + 20;
+
+            g2.drawString(l, lx, lyTop);
+            g2.drawString(l, lx, lyBot);
+
+            // Draw numbers (left/right)
+            String n = String.valueOf(i + 1 );
+            int ny = startY + (i * cellSize) + (cellSize + fm.getAscent()) / 2 - 5;
+            int nxLeft = startX - 20;
+            int nxRight = startX + boardSize + 10;
+
+            g2.drawString(n, nxLeft, ny);
+            g2.drawString(n, nxRight, ny);
         }
     }
 }
