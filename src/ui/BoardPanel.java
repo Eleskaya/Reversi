@@ -1,0 +1,137 @@
+package ui;
+
+import model.Board;
+import model.GameRules;
+import model.GameSettings; // To access Singleton settings
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.MouseAdapter; // Import mouse handling
+import java.awt.event.MouseEvent;
+
+public class BoardPanel extends JPanel {
+    private final Board board;
+    private int currentPlayer = 1; // 1=black, 2=white (start with black)
+    private InfoPanel infoPanel;
+
+    public BoardPanel(Board board, InfoPanel infoPanel) { // <--- new parameter
+        this.board = board;
+        this.infoPanel = infoPanel; // <--- save it
+        // Set a default background (behind the board)
+        setBackground(UIConstants.PANEL_COLOR);
+
+        addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                handleInput(e.getX(), e.getY());
+            }
+        });
+    }
+
+    /**
+     * Handles the user interaction cycle.
+     */
+    private void handleInput(int x, int y) {
+        // 1. Calculate cell size
+        int w = getWidth();
+        int h = getHeight();
+        int cellSize = Math.min(w, h) / Board.ROWS;
+        int xOffset = (w - (cellSize * Board.COLS))/ 2;
+        int yOffset = (h - (cellSize * Board.ROWS))/ 2;
+
+        // 2. Convert pixel -> grid coordinates
+        // Subtract offset first, then divide by size
+        int col = (x - xOffset) / cellSize;
+        int row = (y - yOffset) / cellSize;
+
+        // 3. Game logic check
+        if (GameRules.isValidMove(board, row, col, currentPlayer)) {
+
+            // A. Execute move (place and flip)
+            GameRules.processMove(board, row, col, currentPlayer);
+
+            // B. Switch player
+            currentPlayer = (currentPlayer == 1) ? 2 : 1;
+
+            // C. Update UI (redraw the screen)
+            repaint();
+
+            // --- NEW: Update the Score panel ---
+            if (infoPanel != null) {
+                int blackCount = board.getPieceCount(1);
+                int whiteCount = board.getPieceCount(2);
+                infoPanel.updateInfo(blackCount, whiteCount, currentPlayer);
+            }
+
+            // Debugging
+            System.out.println("Move made at " + row + ", " + col +". Next turn: " + currentPlayer);
+        } else {
+            // Provide feedback (beep)
+            Toolkit.getDefaultToolkit().beep();
+            System.out.println("Invalid move at " + row + ", " + col);
+        }
+    }
+
+    /**
+     * The drawing engine.
+     * This method is called automatically by Swing whenever the window is resized or repainted.
+     */
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g); // Important: Clear the screen first!
+
+        Graphics2D g2 = (Graphics2D) g;
+        // Turn on "Anti-aliasing" for smooth circles
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        drawBoard(g2);
+    }
+
+    private void drawBoard(Graphics2D g2) {
+        int w = getWidth();
+        int h = getHeight();
+
+        // Dynamic resizing: calculate cell size based on smallest dimension
+        // This ensures the board stays square even if the window is resized
+        int cellSize = Math.min(w, h) / Board.ROWS;
+
+        // Centering logic: calculate offsets to keep board in the middle
+        int xOffset = (w - (cellSize * Board.COLS)) / 2;
+        int yOffset = (h - (cellSize * Board.ROWS)) / 2;
+
+        // 1. Draw the background
+        Color[] theme = GameSettings.getInstance().getThemeColors();
+        g2.setColor(theme[0]);
+        g2.fillRect(xOffset, yOffset, cellSize * Board.COLS, cellSize * Board.ROWS);
+
+        // 2. Loop through every cell to draw grid lines and pieces
+        for (int r = 0; r < Board.ROWS; r++) {
+            for (int c = 0; c < Board.COLS; c++) {
+                // Calculate pixel coordinates for this cell
+                int x = xOffset + c * cellSize;
+                int y = yOffset + r * cellSize;
+
+                // Draw grid lines
+                g2.setColor(new Color(0, 0, 0, 50)); // Semi-transparent black
+                g2.drawRect(x, y, cellSize, cellSize);
+
+                // Draw piece
+                int piece = board.getPiece(r, c);
+                if (piece != 0) {
+                    drawPiece(g2, x, y, cellSize, piece);
+                }
+            }
+        }
+    }
+
+    private void drawPiece(Graphics2D g2, int x, int y, int size, int playerID) {
+        int padding = size / 8; // Leave some space around the piece
+
+        if (playerID == 1) {
+            g2.setColor(Color.BLACK);
+        } else {
+            g2.setColor(Color.WHITE);
+        }
+
+        g2.fillOval(x + padding, y + padding, size - 2 * padding, size - 2 * padding);
+    }
+}

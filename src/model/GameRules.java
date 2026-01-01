@@ -92,4 +92,39 @@ public class GameRules {
 
         return false; // Hit wall
     }
+
+    /**
+     * Executes the move: places the piece and flips captured opponent pieces.
+     * <p>
+     *     <strong>Reusability:</strong> reused direction vectors to find and flip the pieces.
+     * </p>
+     */
+    public static void processMove(Board board, int r, int c, int player) {
+        board.setPiece(r, c, player); // Place the piece
+
+        int opponent = (player == 1) ? 2 : 1;
+
+        // Check all 8 directions again to find pieces to flip
+        for (int[] dir : DIRECTIONS) {
+            if (checkDirection(board, r, c, dir[0], dir[1], player, opponent)) {
+                // If this direction is valid, capture the opponent pieces!
+                flipDirection(board, r, c, dir[0], dir[1], player);
+            }
+        }
+    }
+
+    /**
+     * Helper: walks down a direction and flips pieces until it hits the player's own piece.
+     * This is safe because checkDirection returned true.
+     */
+    private static void flipDirection(Board board, int r, int c, int dRow, int dCol, int player) {
+        int rCurr = r + dRow;
+        int cCurr = c + dCol;
+
+        while (board.getPiece(rCurr, cCurr) != player) {
+            board.setPiece(rCurr, cCurr, player); // Flip piece
+            rCurr += dRow;
+            cCurr += dCol;
+        }
+    }
 }
