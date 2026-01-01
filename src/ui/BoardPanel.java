@@ -13,14 +13,14 @@ import java.awt.event.MouseEvent;
 public class BoardPanel extends JPanel {
     private final Board board;
     private int currentPlayer = 1; // 1=black, 2=white (start with black)
-    private InfoPanel infoPanel;
+    private final ScoreBoardPanel scorePanel;
 
     // UI Constants
     private static final int FRAME_SIZE = 30; // width of the wooden border
 
-    public BoardPanel(Board board, InfoPanel infoPanel) {
+    public BoardPanel(Board board, ScoreBoardPanel scorePanel) {
         this.board = board;
-        this.infoPanel = infoPanel;
+        this.scorePanel = scorePanel;
         // Set a default background (behind the board)
         setBackground(UIConstants.BG_COLOR);
 
@@ -212,12 +212,7 @@ public class BoardPanel extends JPanel {
                 return; // Stop updating
             }
         }
-
-        // Upate UI
-        if (infoPanel != null) {
-            infoPanel.updateInfo(board.getPieceCount(1), board.getPieceCount(2), currentPlayer);
-        }
-        repaint();
+        updateGameState();
     }
 
     private void performCpuMove() {
@@ -282,5 +277,12 @@ public class BoardPanel extends JPanel {
             g2.drawString(n, nxLeft, ny);
             g2.drawString(n, nxRight, ny);
         }
+    }
+
+    private void updateGameState() {
+        if (scorePanel != null) {
+            scorePanel.updateScores(board.getPieceCount(1), board.getPieceCount(2));
+        }
+        repaint();
     }
 }

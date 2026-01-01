@@ -33,15 +33,15 @@ public class GameFrame extends JFrame {
         // 1. Initialize the model
         Board board = new Board();
 
-        // 2. Create InfoPanel
-        InfoPanel infoPanel = new InfoPanel();
+        // 2. Create ScoreBoardPanel
+        ScoreBoardPanel scorePanel = new ScoreBoardPanel("Black", "White");
 
         // 3. Initialize the view (injecting the model)
-        BoardPanel boardPanel = new BoardPanel(board, infoPanel);
+        BoardPanel boardPanel = new BoardPanel(board, scorePanel);
 
         // 4. Add to the center of the window
         add(boardPanel, BorderLayout.CENTER);
-        add(infoPanel, BorderLayout.SOUTH); // put score at the bottom
+        add(scorePanel, BorderLayout.NORTH); // put score at the top
 
     }
 }
