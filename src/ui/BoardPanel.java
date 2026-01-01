@@ -1,5 +1,6 @@
 package ui;
 
+import model.SimpleCpu;
 import model.Board;
 import model.GameRules;
 import model.GameSettings; // To access Singleton settings
@@ -145,6 +146,15 @@ public class BoardPanel extends JPanel {
         if (GameRules.hasValidMoves(board, nextPlayer)) {
             // Next player can play
             currentPlayer = nextPlayer;
+
+            // --- NEW: Trigger CPU if it is white's turn ---
+            // (Assuming player 2 is always the computer for now)
+            if(currentPlayer == 2) {
+                // Use a Timer to create a small delay
+                Timer timer = new Timer(1000, e -> performCpuMove());
+                timer.setRepeats(false);
+                timer.start();
+            }
         } else {
             // Edge case: next player has no moves
             // Check if the original player has moves
@@ -167,5 +177,23 @@ public class BoardPanel extends JPanel {
             infoPanel.updateInfo(board.getPieceCount(1), board.getPieceCount(2), currentPlayer);
         }
         repaint();
+    }
+
+    private void performCpuMove() {
+        // Instantiate the CPU logic
+        SimpleCpu cpu = new SimpleCpu();
+        Point bestMove = cpu.getBestMove(board, currentPlayer);
+
+        if (bestMove != null) {
+            // Execute the move found by the CPU
+            GameRules.processMove(board, bestMove.x, bestMove.y, currentPlayer);
+
+            // Audio feedback
+            Toolkit.getDefaultToolkit().beep();
+
+            // Switch turn back to the human
+            changeTurn();
+            repaint();
+        }
     }
 }

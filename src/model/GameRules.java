@@ -142,4 +142,47 @@ public class GameRules {
         }
         return false;
     }
+
+    /**
+     * Counts how many opponent pieces would be flipped by a move at (r, c).
+     * Returns 0 if the move is invalid
+     */
+    public static int countFlips(Board board, int r, int c, int player) {
+        // 1. Basic validation
+        if (!board.isValidCell(r, c) || board.getPiece(r, c) != 0) {
+            return 0;
+        }
+
+        int totalFlips = 0;
+        int opponent = (player == 1) ? 2 : 1;
+
+        // 2. Check all directions
+        for (int[] dir : DIRECTIONS) {
+            // We reuse the logic, but we need to count manually here since
+            // checkDirection just returns boolean.
+            int flippable = countDirection(board, r, c, dir[0], dir[1], player, opponent);
+            totalFlips += flippable;
+        }
+        return totalFlips;
+    }
+
+    private static int countDirection(Board board, int r, int c, int dRow, int dCol, int player, int opponent) {
+        int rCurr = r + dRow;
+        int cCurr = c + dCol;
+        int count = 0;
+
+        while (board.isValidCell(rCurr, cCurr)) {
+            int piece = board.getPiece(rCurr, cCurr);
+            if (piece == opponent) {
+                count++;
+            } else if (piece == player) {
+                return count; // Valid sandwich found, return the count
+            } else {
+                return 0; // Empty cell, invalid sandwich
+            }
+            rCurr += dRow;
+            cCurr += dCol;
+        }
+        return 0; // Hit wall
+    }
 }
