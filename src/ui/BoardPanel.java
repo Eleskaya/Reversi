@@ -111,8 +111,28 @@ public class BoardPanel extends JPanel {
                 if (piece != 0) {
                     drawPiece(g2, x, y, cellSize, piece);
                 }
+                // --- NEW CODE STARTS HERE ---
+                else {
+                    // If the cell is empty, check if it's a valid move (Ghost piece)
+
+                    // Logic: show hints if it's PvP or if it's human's turn in PvE.
+                    // Typically hints for cpu are not shown
+                    boolean isHumanTurn = (GameSettings.getInstance().gameType == GameSettings.GameType.PVP) || (currentPlayer == 1);
+
+                    if (isHumanTurn && GameRules.isValidMove(board, r, c, currentPlayer)) {
+                        drawGhostPiece(g2, x, y, cellSize);
+                    }
+                }
+                // --- NEW CODE ENDS HERE ---
             }
         }
+    }
+
+    // --- NEW HELPER METHOD ---
+    private void drawGhostPiece(Graphics2D g2, int x, int y, int size) {
+        int padding = size / 3; // smaller than a real piece
+        g2.setColor(new Color(255, 255, 255, 100)); // Semi-transparent white
+        g2.fillOval(x + padding, y + padding, size - 2 * padding, size - 2 * padding);
     }
 
     private void drawPiece(Graphics2D g2, int x, int y, int size, int playerID) {
