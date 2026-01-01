@@ -1,5 +1,6 @@
 package ui;
 
+import ui.DiscRenderer;
 import model.SimpleCpu;
 import model.Board;
 import model.GameRules;
@@ -14,9 +15,9 @@ public class BoardPanel extends JPanel {
     private int currentPlayer = 1; // 1=black, 2=white (start with black)
     private InfoPanel infoPanel;
 
-    public BoardPanel(Board board, InfoPanel infoPanel) { // <--- new parameter
+    public BoardPanel(Board board, InfoPanel infoPanel) {
         this.board = board;
-        this.infoPanel = infoPanel; // <--- save it
+        this.infoPanel = infoPanel;
         // Set a default background (behind the board)
         setBackground(UIConstants.PANEL_COLOR);
 
@@ -111,7 +112,6 @@ public class BoardPanel extends JPanel {
                 if (piece != 0) {
                     drawPiece(g2, x, y, cellSize, piece);
                 }
-                // --- NEW CODE STARTS HERE ---
                 else {
                     // If the cell is empty, check if it's a valid move (Ghost piece)
 
@@ -123,12 +123,10 @@ public class BoardPanel extends JPanel {
                         drawGhostPiece(g2, x, y, cellSize);
                     }
                 }
-                // --- NEW CODE ENDS HERE ---
             }
         }
     }
 
-    // --- NEW HELPER METHOD ---
     private void drawGhostPiece(Graphics2D g2, int x, int y, int size) {
         int padding = size / 3; // smaller than a real piece
         g2.setColor(new Color(255, 255, 255, 100)); // Semi-transparent white
@@ -137,14 +135,12 @@ public class BoardPanel extends JPanel {
 
     private void drawPiece(Graphics2D g2, int x, int y, int size, int playerID) {
         int padding = size / 8; // Leave some space around the piece
+        int discSize = size - 2 * padding;
 
-        if (playerID == 1) {
-            g2.setColor(Color.BLACK);
-        } else {
-            g2.setColor(Color.WHITE);
-        }
+        Color color = (playerID == 1) ? Color.BLACK : Color.WHITE;
 
-        g2.fillOval(x + padding, y + padding, size - 2 * padding, size - 2 * padding);
+        // Use new 3D renderer
+        DiscRenderer.drawDisc(g2, x + padding, y + padding, discSize, color);
     }
 
     private void handleGameOver() {
