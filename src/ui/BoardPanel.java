@@ -11,13 +11,14 @@ import java.awt.event.MouseEvent;
 public class BoardPanel extends JPanel {
     private final Board board;
     private int currentPlayer = 1; // 1=black, 2=white (start with black)
+    private InfoPanel infoPanel;
 
-    public BoardPanel(Board board) {
+    public BoardPanel(Board board, InfoPanel infoPanel) { // <--- new parameter
         this.board = board;
+        this.infoPanel = infoPanel; // <--- save it
         // Set a default background (behind the board)
         setBackground(UIConstants.PANEL_COLOR);
 
-        // --- NEW: add mouse listener ---
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
@@ -53,6 +54,13 @@ public class BoardPanel extends JPanel {
 
             // C. Update UI (redraw the screen)
             repaint();
+
+            // --- NEW: Update the Score panel ---
+            if (infoPanel != null) {
+                int blackCount = board.getPieceCount(1);
+                int whiteCount = board.getPieceCount(2);
+                infoPanel.updateInfo(blackCount, whiteCount, currentPlayer);
+            }
 
             // Debugging
             System.out.println("Move made at " + row + ", " + col +". Next turn: " + currentPlayer);

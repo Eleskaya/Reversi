@@ -30,17 +30,18 @@ public class GameFrame extends JFrame {
         // Layout manager (BorderLayout is best for main windows)
         setLayout(new BorderLayout());
 
-        // --- NEW CODE STARTS HERE ---
-
         // 1. Initialize the model
         Board board = new Board();
 
-        // 2. Initialize the view (injecting the model)
-        BoardPanel boardPanel = new BoardPanel(board);
+        // 2. Create InfoPanel
+        InfoPanel infoPanel = new InfoPanel();
 
-        // 3. Add to the center of the window
+        // 3. Initialize the view (injecting the model)
+        BoardPanel boardPanel = new BoardPanel(board, infoPanel);
+
+        // 4. Add to the center of the window
         add(boardPanel, BorderLayout.CENTER);
+        add(infoPanel, BorderLayout.SOUTH); // put score at the bottom
 
-        // --- NEW CODE ENDS HERE ---
     }
 }
