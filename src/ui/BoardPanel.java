@@ -1,5 +1,6 @@
 package ui;
 
+import model.SimpleCpu;
 import model.Board;
 import model.GameRules;
 import model.GameSettings; // To access Singleton settings
@@ -49,25 +50,16 @@ public class BoardPanel extends JPanel {
             // A. Execute move (place and flip)
             GameRules.processMove(board, row, col, currentPlayer);
 
-            // B. Switch player
-            currentPlayer = (currentPlayer == 1) ? 2 : 1;
+            // B. Handle turn switching (Pass/game over)
+            changeTurn();
 
-            // C. Update UI (redraw the screen)
-            repaint();
+            // Note: removed the repaint() and infoPanel update here because changeTurn()
+            // now handles them
 
-            // --- NEW: Update the Score panel ---
-            if (infoPanel != null) {
-                int blackCount = board.getPieceCount(1);
-                int whiteCount = board.getPieceCount(2);
-                infoPanel.updateInfo(blackCount, whiteCount, currentPlayer);
-            }
-
-            // Debugging
-            System.out.println("Move made at " + row + ", " + col +". Next turn: " + currentPlayer);
+            // Note: removed also debugging lines for now.
         } else {
             // Provide feedback (beep)
             Toolkit.getDefaultToolkit().beep();
-            System.out.println("Invalid move at " + row + ", " + col);
         }
     }
 
@@ -133,5 +125,75 @@ public class BoardPanel extends JPanel {
         }
 
         g2.fillOval(x + padding, y + padding, size - 2 * padding, size - 2 * padding);
+    }
+
+    private void handleGameOver() {
+        int black = board.getPieceCount(1);
+        int white = board.getPieceCount(2);
+        String winner;
+        if (black > white) winner = "Black wins!";
+        else if (black < white) winner = "White wins!";
+        else winner = "Draw!";
+
+        String message = String.format("Game Over!\nBlack: %d, White: %d\n\n%s", black, white, winner);
+        JOptionPane.showMessageDialog(this, message, "Game Over", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void changeTurn() {
+        // 1. Try to switch to the other player
+        int nextPlayer = (currentPlayer == 1) ? 2 : 1;
+
+        if (GameRules.hasValidMoves(board, nextPlayer)) {
+            // Next player can play
+            currentPlayer = nextPlayer;
+
+            // --- NEW: Trigger CPU if it is white's turn ---
+            // (Assuming player 2 is always the computer for now)
+            if(currentPlayer == 2) {
+                // Use a Timer to create a small delay
+                Timer timer = new Timer(1000, e -> performCpuMove());
+                timer.setRepeats(false);
+                timer.start();
+            }
+        } else {
+            // Edge case: next player has no moves
+            // Check if the original player has moves
+            if (GameRules.hasValidMoves(board, currentPlayer)) {
+                // yes -> pass turn back to original
+                String playerColor = (nextPlayer == 1) ? "Black" : "White";
+                JOptionPane.showMessageDialog(this,
+                        playerColor + "has no valid moves! Passing turn.",
+                        "Pass turn", JOptionPane.WARNING_MESSAGE);
+                // 'currentPlayer' does not change, so it stays with the one who just moved.
+            } else {
+                // no -> NEITHER player has moves. Game Over.
+                handleGameOver();
+                return; // Stop updating
+            }
+        }
+
+        // Upate UI
+        if (infoPanel != null) {
+            infoPanel.updateInfo(board.getPieceCount(1), board.getPieceCount(2), currentPlayer);
+        }
+        repaint();
+    }
+
+    private void performCpuMove() {
+        // Instantiate the CPU logic
+        SimpleCpu cpu = new SimpleCpu();
+        Point bestMove = cpu.getBestMove(board, currentPlayer);
+
+        if (bestMove != null) {
+            // Execute the move found by the CPU
+            GameRules.processMove(board, bestMove.x, bestMove.y, currentPlayer);
+
+            // Audio feedback
+            Toolkit.getDefaultToolkit().beep();
+
+            // Switch turn back to the human
+            changeTurn();
+            repaint();
+        }
     }
 }
