@@ -127,4 +127,19 @@ public class GameRules {
             cCurr += dCol;
         }
     }
+
+    /**
+     * Checks if the specified player has at least one legal move on the board.
+     * This is crucial for detecting Game Over or "Pass" situations.
+     */
+    public static boolean hasValidMoves(Board board, int player) {
+        for (int r = 0; r < Board.ROWS; r++) {
+            for (int c = 0; c < Board.COLS; c++) {
+                if (isValidMove(board, r, c, player)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 }
