@@ -1,0 +1,66 @@
+package screens;
+
+import ui.MarbleButton;
+import ui.BoardBackgroundPanel;
+import ui.UIConstants;
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionListener;
+
+public class MainMenuPanel extends BoardBackgroundPanel{
+    public MainMenuPanel(ActionListener onNewGame, ActionListener onLoadGame, ActionListener onSettings, ActionListener onHelp, ActionListener onExit){
+        setLayout(new GridBagLayout()); // Centers elements
+
+        // 1. Title section
+        JPanel titlePanel = new JPanel();
+        titlePanel.setOpaque(false);
+        titlePanel.setLayout(new BoxLayout(titlePanel, BoxLayout.Y_AXIS));
+
+        JLabel title = new JLabel("REVERSI", SwingConstants.CENTER);
+        title.setFont(new Font("Serif", Font.BOLD, 64));
+        title.setForeground(UIConstants.ACCENT_COLOR);
+        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        titlePanel.add(title);
+        titlePanel.add(Box.createVerticalStrut(10));
+
+        // 2. Button section
+        JPanel buttonPanel = new JPanel();
+        buttonPanel.setOpaque(false);
+        buttonPanel.setLayout(new BoxLayout(buttonPanel, BoxLayout.Y_AXIS));
+
+        addButton(buttonPanel, "New game", onNewGame);
+        buttonPanel.add(Box.createVerticalStrut(15)); // Spacing
+
+        addButton(buttonPanel, "Load game", onLoadGame);
+        buttonPanel.add(Box.createVerticalStrut(15));
+
+        addButton(buttonPanel, "Settings", onSettings);
+        buttonPanel.add(Box.createVerticalStrut(15));
+
+        addButton(buttonPanel, "Help", onHelp);
+        buttonPanel.add(Box.createVerticalStrut(15));
+
+        addButton(buttonPanel, "Exit", onExit);
+
+        // 3. Assembly with constraints
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.insets = new Insets(0, 0, 50, 0); // bottom padding for title
+        add(titlePanel, gbc);
+
+        gbc.gridy = 1;
+        gbc.insets = new Insets(0, 0, 0, 0);
+        add(buttonPanel, gbc);
+    }
+
+    private void addButton(JPanel panel, String text, ActionListener action){
+        MarbleButton btn = new MarbleButton(text);
+        btn.setPreferredSize(new Dimension(250, 50));
+        btn.setMaximumSize(new Dimension(250, 50)); // enforce size in BoxLayout
+        btn.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btn.addActionListener(action);
+        panel.add(btn);
+    }
+}
