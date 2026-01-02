@@ -144,7 +144,16 @@ public class BoardPanel extends JPanel {
                     boolean isHumanTurn = (GameSettings.getInstance().gameType == GameSettings.GameType.PVP) || (currentPlayer == 1);
 
                     if (isHumanTurn && GameRules.isValidMove(board, r, c, currentPlayer)) {
-                        drawGhostPiece(g2, x, y, cellSize);
+                        // --- NEW CODE: determine ghost color ---
+                        GameSettings settings = GameSettings.getInstance();
+                        Color p1Color = (settings.player1Color == GameSettings.PlayerColor.BLACK) ? Color.BLACK : Color.WHITE;
+                        Color p2Color = (p1Color == Color.BLACK) ? Color.WHITE : Color.BLACK;
+
+                        // Pick the color of whoever is currently playing
+                        Color ghostColor = (currentPlayer == 1) ? p1Color : p2Color;
+
+                        // Pass it to the method
+                        drawGhostPiece(g2, x, y, cellSize, ghostColor);
                     }
                 }
             }
@@ -152,9 +161,21 @@ public class BoardPanel extends JPanel {
         }
     }
 
-    private void drawGhostPiece(Graphics2D g2, int x, int y, int size) {
+    private void drawGhostPiece(Graphics2D g2, int x, int y, int size, Color baseColor) {
         int padding = size / 3; // smaller than a real piece
-        g2.setColor(new Color(255, 255, 255, 100)); // Semi-transparent white
+
+        // Create a transparent version of the player's color
+        int r = baseColor.getRed();
+        int g = baseColor.getGreen();
+        int b = baseColor.getBlue();
+
+        // Fill with low opacity
+        g2.setColor(new Color(r, g, b, 50));
+        g2.fillOval(x + padding, y + padding, size - 2 * padding, size - 2 * padding);
+
+        // Outline with higher opacity so it's visible on dark backgrounds
+        g2.setColor(new Color(r,g,b,150));
+        g2.setStroke(new BasicStroke(1f));
         g2.fillOval(x + padding, y + padding, size - 2 * padding, size - 2 * padding);
     }
 
@@ -162,7 +183,18 @@ public class BoardPanel extends JPanel {
         int padding = size / 8; // Leave some space around the piece
         int discSize = size - 2 * padding;
 
-        Color color = (playerID == 1) ? Color.BLACK : Color.WHITE;
+        // --- NEW CODE STARTS HERE ---
+
+        // 1. Get settings
+        GameSettings settings = GameSettings.getInstance();
+
+        // 2. Determine colors dynamically
+        Color p1Color = (settings.player1Color == GameSettings.PlayerColor.BLACK) ? Color.BLACK : Color.WHITE;
+        Color p2Color = (p1Color == Color.BLACK) ? Color.WHITE : Color.BLACK;
+
+        // 3. Select color based on player ID
+        Color color = (playerID == 1) ? p1Color : p2Color;
+        // --- NEW CODE ENDS HERE ---
 
         // Use new 3D renderer
         DiscRenderer.drawDisc(g2, x + padding, y + padding, discSize, color);
