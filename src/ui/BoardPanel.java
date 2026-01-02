@@ -39,6 +39,11 @@ public class BoardPanel extends JPanel {
      * due to the introduction of the board frame.
      */
     private void handleInput(int x, int y) {
+        // Block input if it's cpu turn
+        boolean isPvE = GameSettings.getInstance().gameType == GameSettings.GameType.PVE;
+        if (isPvE && currentPlayer == 2) {
+            return; // ignore clicks while cpu is thinking
+        }
         // 1. Calculate actual board area (inside the frame)
         int w = getWidth();
         int h = getHeight();
@@ -216,9 +221,10 @@ public class BoardPanel extends JPanel {
             // Next player can play
             currentPlayer = nextPlayer;
 
-            // --- NEW: Trigger CPU if it is white's turn ---
-            // (Assuming player 2 is always the computer for now)
-            if(currentPlayer == 2) {
+            // --- FIX: Only trigger CPU if mode is PVE and it's player 2 ---
+            boolean isPvE = GameSettings.getInstance().gameType == GameSettings.GameType.PVE;
+
+            if(isPvE && currentPlayer == 2) {
                 // Use a Timer to create a small delay
                 Timer timer = new Timer(1000, e -> performCpuMove());
                 timer.setRepeats(false);
