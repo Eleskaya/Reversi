@@ -14,6 +14,7 @@ public class BoardPanel extends JPanel {
     private final Board board;
     private int currentPlayer = 1; // 1=black, 2=white (start with black)
     private final ScoreBoardPanel scorePanel;
+    private Point lastMove = null; // Store the row and col of the last placed piece
 
     // UI Constants
     private static final int FRAME_SIZE = 30; // width of the wooden border
@@ -66,6 +67,8 @@ public class BoardPanel extends JPanel {
 
             // A. Execute move (place and flip)
             GameRules.processMove(board, row, col, currentPlayer);
+
+            lastMove = new Point(row, col); // remember grid coordinates
 
             // B. Handle turn switching (Pass/game over)
             changeTurn();
@@ -134,6 +137,18 @@ public class BoardPanel extends JPanel {
                 if ((r == 1 || r == 5) && (c == 1 || c == 5)) {
                     g2.setColor(new Color(0, 0, 0, 100));
                     g2.fillOval(x + cellSize - 4, y + cellSize - 4, 8, 8);
+                }
+
+                // Highlight last move
+                if (lastMove != null && lastMove.x == r && lastMove.y == c) {
+                    // Draw a semi-transparent red/dark square
+                    g2.setColor(new Color(255, 0, 0, 50));
+                    g2.fillRect(x, y, cellSize, cellSize);
+
+                    // Border to make it pop
+                    g2.setColor(new Color(200, 50, 50, 150));
+                    g2.setStroke(new BasicStroke(2));
+                    g2.drawRect(x+1, y+1, cellSize-2, cellSize-2);
                 }
 
                 // Draw piece
@@ -258,6 +273,8 @@ public class BoardPanel extends JPanel {
             // Execute the move found by the CPU
             GameRules.processMove(board, bestMove.x, bestMove.y, currentPlayer);
 
+            lastMove = new Point(bestMove.x, bestMove.y);
+
             // Audio feedback
             Toolkit.getDefaultToolkit().beep();
 
@@ -356,6 +373,7 @@ public class BoardPanel extends JPanel {
     public void resetGame() {
         board.reset();
         currentPlayer = 1;
+        lastMove = null;
         updateGameState();
     }
 }
