@@ -270,9 +270,17 @@ public class BoardPanel extends JPanel {
             if (GameRules.hasValidMoves(board, currentPlayer)) {
                 // yes -> pass turn back to original
                 String playerColor = (nextPlayer == 1) ? "Black" : "White";
-                JOptionPane.showMessageDialog(this,
-                        playerColor + " has no valid moves! Passing turn.",
-                        "Pass turn", JOptionPane.INFORMATION_MESSAGE);
+
+                // Find the parent window to center the custom dialog
+                JFrame topFrame = (JFrame) SwingUtilities.getWindowAncestor(this);
+
+                PassTurnDialog dialog = new PassTurnDialog(
+                        topFrame,
+                        "Pass turn",
+                        playerColor + " has no valid moves"
+                );
+                dialog.setVisible(true);
+                
                 // Control stays with current player.
                 // IMPORTANT: in PvE if CPU (P2) has no moves, control comes back to Human (P1).
                 // If human (P1) has no moves, control goes back to CPU P2).
