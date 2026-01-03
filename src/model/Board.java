@@ -69,4 +69,12 @@ public class Board {
     public boolean isValidCell(int r, int c) {
         return r >= 0 && r < ROWS && c >= 0 && c < COLS;
     }
+
+    /**
+     * Resets the board to the initial state for a new game.
+     */
+    public void reset() {
+        // re-run initialization logic
+        initializeBoard();
+    }
 }

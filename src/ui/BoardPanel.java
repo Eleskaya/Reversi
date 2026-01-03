@@ -14,6 +14,7 @@ public class BoardPanel extends JPanel {
     private final Board board;
     private int currentPlayer = 1; // 1=black, 2=white (start with black)
     private final ScoreBoardPanel scorePanel;
+    private Point lastMove = null; // Store the row and col of the last placed piece
 
     // UI Constants
     private static final int FRAME_SIZE = 30; // width of the wooden border
@@ -39,6 +40,11 @@ public class BoardPanel extends JPanel {
      * due to the introduction of the board frame.
      */
     private void handleInput(int x, int y) {
+        // Block input if it's cpu turn
+        boolean isPvE = GameSettings.getInstance().gameType == GameSettings.GameType.PVE;
+        if (isPvE && currentPlayer == 2) {
+            return; // ignore clicks while cpu is thinking
+        }
         // 1. Calculate actual board area (inside the frame)
         int w = getWidth();
         int h = getHeight();
@@ -61,6 +67,8 @@ public class BoardPanel extends JPanel {
 
             // A. Execute move (place and flip)
             GameRules.processMove(board, row, col, currentPlayer);
+
+            lastMove = new Point(row, col); // remember grid coordinates
 
             // B. Handle turn switching (Pass/game over)
             changeTurn();
@@ -131,6 +139,18 @@ public class BoardPanel extends JPanel {
                     g2.fillOval(x + cellSize - 4, y + cellSize - 4, 8, 8);
                 }
 
+                // Highlight last move
+                if (lastMove != null && lastMove.x == r && lastMove.y == c) {
+                    // Draw a semi-transparent red/dark square
+                    g2.setColor(new Color(255, 0, 0, 50));
+                    g2.fillRect(x, y, cellSize, cellSize);
+
+                    // Border to make it pop
+                    g2.setColor(new Color(200, 50, 50, 150));
+                    g2.setStroke(new BasicStroke(2));
+                    g2.drawRect(x+1, y+1, cellSize-2, cellSize-2);
+                }
+
                 // Draw piece
                 int piece = board.getPiece(r, c);
                 if (piece != 0) {
@@ -144,7 +164,15 @@ public class BoardPanel extends JPanel {
                     boolean isHumanTurn = (GameSettings.getInstance().gameType == GameSettings.GameType.PVP) || (currentPlayer == 1);
 
                     if (isHumanTurn && GameRules.isValidMove(board, r, c, currentPlayer)) {
-                        drawGhostPiece(g2, x, y, cellSize);
+                        GameSettings settings = GameSettings.getInstance();
+                        Color p1Color = (settings.player1Color == GameSettings.PlayerColor.BLACK) ? Color.BLACK : Color.WHITE;
+                        Color p2Color = (p1Color == Color.BLACK) ? Color.WHITE : Color.BLACK;
+
+                        // Pick the color of whoever is currently playing
+                        Color ghostColor = (currentPlayer == 1) ? p1Color : p2Color;
+
+                        // Pass it to the method
+                        drawGhostPiece(g2, x, y, cellSize, ghostColor);
                     }
                 }
             }
@@ -152,9 +180,21 @@ public class BoardPanel extends JPanel {
         }
     }
 
-    private void drawGhostPiece(Graphics2D g2, int x, int y, int size) {
+    private void drawGhostPiece(Graphics2D g2, int x, int y, int size, Color baseColor) {
         int padding = size / 3; // smaller than a real piece
-        g2.setColor(new Color(255, 255, 255, 100)); // Semi-transparent white
+
+        // Create a transparent version of the player's color
+        int r = baseColor.getRed();
+        int g = baseColor.getGreen();
+        int b = baseColor.getBlue();
+
+        // Fill with low opacity
+        g2.setColor(new Color(r, g, b, 50));
+        g2.fillOval(x + padding, y + padding, size - 2 * padding, size - 2 * padding);
+
+        // Outline with higher opacity so it's visible on dark backgrounds
+        g2.setColor(new Color(r,g,b,150));
+        g2.setStroke(new BasicStroke(1f));
         g2.fillOval(x + padding, y + padding, size - 2 * padding, size - 2 * padding);
     }
 
@@ -162,7 +202,15 @@ public class BoardPanel extends JPanel {
         int padding = size / 8; // Leave some space around the piece
         int discSize = size - 2 * padding;
 
-        Color color = (playerID == 1) ? Color.BLACK : Color.WHITE;
+        // 1. Get settings
+        GameSettings settings = GameSettings.getInstance();
+
+        // 2. Determine colors dynamically
+        Color p1Color = (settings.player1Color == GameSettings.PlayerColor.BLACK) ? Color.BLACK : Color.WHITE;
+        Color p2Color = (p1Color == Color.BLACK) ? Color.WHITE : Color.BLACK;
+
+        // 3. Select color based on player ID
+        Color color = (playerID == 1) ? p1Color : p2Color;
 
         // Use new 3D renderer
         DiscRenderer.drawDisc(g2, x + padding, y + padding, discSize, color);
@@ -171,16 +219,35 @@ public class BoardPanel extends JPanel {
     private void handleGameOver() {
         int black = board.getPieceCount(1);
         int white = board.getPieceCount(2);
-        String winner;
-        if (black > white) winner = "Black wins!";
-        else if (black < white) winner = "White wins!";
-        else winner = "Draw!";
 
-        String message = String.format("Game Over!\nBlack: %d, White: %d\n\n%s", black, white, winner);
-        JOptionPane.showMessageDialog(this, message, "Game Over", JOptionPane.INFORMATION_MESSAGE);
+        // Find the parent window to center the dialog
+        JFrame topFrame = (JFrame) SwingUtilities.getWindowAncestor(this);
+
+        // Create and show the custom dialog
+        GameOverDialog dialog = new GameOverDialog(
+                topFrame,
+                black,
+                white,
+                () -> resetGame() // the rematch action
+        );
+
+        dialog.setVisible(true);
     }
 
     private void changeTurn() {
+        // 1. Force a repaint immediately so the user sees the move just made
+        updateGameState();
+
+        // 2. Delay the logic check slightly to allow the UI to finish rendering
+        Timer turnTimer = new Timer(150, e -> {
+            executeTurnLogic();
+        });
+        turnTimer.setRepeats(false);
+        turnTimer.start();
+    }
+
+    // New helper method containing the actual rules logic
+    private void executeTurnLogic() {
         // 1. Try to switch to the other player
         int nextPlayer = (currentPlayer == 1) ? 2 : 1;
 
@@ -188,9 +255,10 @@ public class BoardPanel extends JPanel {
             // Next player can play
             currentPlayer = nextPlayer;
 
-            // --- NEW: Trigger CPU if it is white's turn ---
-            // (Assuming player 2 is always the computer for now)
-            if(currentPlayer == 2) {
+            // trigger CPU if needed
+            boolean isPvE = GameSettings.getInstance().gameType == GameSettings.GameType.PVE;
+
+            if(isPvE && currentPlayer == 2) {
                 // Use a Timer to create a small delay
                 Timer timer = new Timer(1000, e -> performCpuMove());
                 timer.setRepeats(false);
@@ -202,17 +270,40 @@ public class BoardPanel extends JPanel {
             if (GameRules.hasValidMoves(board, currentPlayer)) {
                 // yes -> pass turn back to original
                 String playerColor = (nextPlayer == 1) ? "Black" : "White";
-                JOptionPane.showMessageDialog(this,
-                        playerColor + "has no valid moves! Passing turn.",
-                        "Pass turn", JOptionPane.WARNING_MESSAGE);
-                // 'currentPlayer' does not change, so it stays with the one who just moved.
+
+                // Find the parent window to center the custom dialog
+                JFrame topFrame = (JFrame) SwingUtilities.getWindowAncestor(this);
+
+                PassTurnDialog dialog = new PassTurnDialog(
+                        topFrame,
+                        "Pass turn",
+                        playerColor + " has no valid moves"
+                );
+                dialog.setVisible(true);
+                
+                // Control stays with current player.
+                // IMPORTANT: in PvE if CPU (P2) has no moves, control comes back to Human (P1).
+                // If human (P1) has no moves, control goes back to CPU P2).
+
+                // If we are in PvE and it was the human's turn (P1), and P2 had no moves,
+                // it remains P1's turn. We don't need to do anything.
+
+                // BUT, if it was CPU's turn (P2) and human (P1) has no moves,
+                // must trigger CPU again.
+                boolean isPvE = GameSettings.getInstance().gameType == GameSettings.GameType.PVE;
+                if (isPvE && currentPlayer == 2) {
+                    Timer retryTimer = new Timer(1000, e -> performCpuMove());
+                    retryTimer.setRepeats(false);
+                    retryTimer.start();
+                }
+
             } else {
                 // no -> NEITHER player has moves. Game Over.
                 handleGameOver();
-                return; // Stop updating
             }
         }
-        updateGameState();
+        // Final UI update to reflect whose turn it is
+        repaint();
     }
 
     private void performCpuMove() {
@@ -224,6 +315,8 @@ public class BoardPanel extends JPanel {
             // Execute the move found by the CPU
             GameRules.processMove(board, bestMove.x, bestMove.y, currentPlayer);
 
+            lastMove = new Point(bestMove.x, bestMove.y);
+
             // Audio feedback
             Toolkit.getDefaultToolkit().beep();
 
@@ -234,25 +327,54 @@ public class BoardPanel extends JPanel {
     }
 
     private void drawFrame(Graphics2D g2, int x, int y, int w, int h) {
-        // Classic wood gradient
-        Color woodDark = new Color(70, 40, 20);
-        Color woodLight = new Color(110, 65, 35);
-        GradientPaint framePaint = new GradientPaint(x, y, woodLight, x + w, y + h, woodDark);
+        // 1. Check the style setting
+       GameSettings.BoardStyle style = GameSettings.getInstance().currentStyle;
 
-        g2.setPaint(framePaint);
-        g2.fillRect(x, y, w, h);
+        if (style == GameSettings.BoardStyle.MODERN_METAL) {
+            // --- MODERN METAL STYLE ---
+            Color metalDark = new Color(40, 40,45);
+            Color metalLight = new Color(140, 140,150);
 
-        // Inner shadow for depth
-        g2.setColor(new Color(0,0,0,100));
-        g2.drawRect(x + FRAME_SIZE, y + FRAME_SIZE, w - (FRAME_SIZE *2), h - (FRAME_SIZE *2));
+            // Diagonal metallic gradient
+            GradientPaint framePaint = new GradientPaint(x, y, metalLight, x+w, y+h, metalDark);
+            g2.setPaint(framePaint);
+            g2.fillRect(x, y, w, h);
 
-        // Outer highlight
-        g2.setColor(new Color(255,255,255,50));
-        g2.drawRect(x, y, w, h);
+            // Cool bluish highlight border
+            g2.setColor(new Color(100, 200, 255, 50));
+            g2.drawRect(x, y, w, h);
+
+            // Dark inner shadow
+            g2.setColor(new Color(0, 0, 0, 150));
+            g2.drawRect(x + FRAME_SIZE, y + FRAME_SIZE, w - (FRAME_SIZE * 2), h - (FRAME_SIZE * 2));
+        } else {
+            // Classic wood gradient
+            Color woodDark = new Color(70, 40, 20);
+            Color woodLight = new Color(110, 65, 35);
+            GradientPaint framePaint = new GradientPaint(x, y, woodLight, x + w, y + h, woodDark);
+
+            g2.setPaint(framePaint);
+            g2.fillRect(x, y, w, h);
+
+            // Inner shadow for depth
+            g2.setColor(new Color(0, 0, 0, 100));
+            g2.drawRect(x + FRAME_SIZE, y + FRAME_SIZE, w - (FRAME_SIZE * 2), h - (FRAME_SIZE * 2));
+
+            // Outer highlight
+            g2.setColor(new Color(255, 255, 255, 50));
+            g2.drawRect(x, y, w, h);
+        }
     }
 
     private void drawCoordinates(Graphics2D g2, int startX, int startY, int cellSize, int boardSize) {
-        g2.setColor(new Color(220,180,50)); // Gold text
+        // 1. Choose text color based on style
+        GameSettings.BoardStyle style = GameSettings.getInstance().currentStyle;
+
+        if (style == GameSettings.BoardStyle.MODERN_METAL) {
+            g2.setColor(new Color(220, 220, 230)); // Silver/white text
+        } else {
+            g2.setColor(new Color(220,180,50)); // Gold text
+        }
         g2.setFont(new Font("SansSerif", Font.BOLD, 12));
         FontMetrics fm = g2.getFontMetrics();
 
@@ -284,5 +406,16 @@ public class BoardPanel extends JPanel {
             scorePanel.updateScores(board.getPieceCount(1), board.getPieceCount(2));
         }
         repaint();
+    }
+
+    /**
+     * Resets the game state and switches to the game view.
+     * Called when "New game" is clicked or settings change.
+     */
+    public void resetGame() {
+        board.reset();
+        currentPlayer = 1;
+        lastMove = null;
+        updateGameState();
     }
 }
