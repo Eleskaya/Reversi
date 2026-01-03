@@ -142,11 +142,11 @@ public class BoardPanel extends JPanel {
                 // Highlight last move
                 if (lastMove != null && lastMove.x == r && lastMove.y == c) {
                     // Draw a semi-transparent red/dark square
-                    g2.setColor(new Color(255, 0, 0, 50));
+                    g2.setColor(UIConstants.HIGHLIGHT_LAST_MOVE);
                     g2.fillRect(x, y, cellSize, cellSize);
 
                     // Border to make it pop
-                    g2.setColor(new Color(200, 50, 50, 150));
+                    g2.setColor(UIConstants.HIGHLIGHT_BORDER);
                     g2.setStroke(new BasicStroke(2));
                     g2.drawRect(x+1, y+1, cellSize-2, cellSize-2);
                 }
@@ -332,36 +332,30 @@ public class BoardPanel extends JPanel {
 
         if (style == GameSettings.BoardStyle.MODERN_METAL) {
             // --- MODERN METAL STYLE ---
-            Color metalDark = new Color(40, 40,45);
-            Color metalLight = new Color(140, 140,150);
-
-            // Diagonal metallic gradient
-            GradientPaint framePaint = new GradientPaint(x, y, metalLight, x+w, y+h, metalDark);
+            GradientPaint framePaint = new GradientPaint(x, y, UIConstants.METAL_LIGHT, x+w, y+h, UIConstants.METAL_DARK);
             g2.setPaint(framePaint);
             g2.fillRect(x, y, w, h);
 
             // Cool bluish highlight border
-            g2.setColor(new Color(100, 200, 255, 50));
+            g2.setColor(UIConstants.METAL_BORDER);
             g2.drawRect(x, y, w, h);
 
             // Dark inner shadow
-            g2.setColor(new Color(0, 0, 0, 150));
+            g2.setColor(UIConstants.METAL_INNER_SHADOW);
             g2.drawRect(x + FRAME_SIZE, y + FRAME_SIZE, w - (FRAME_SIZE * 2), h - (FRAME_SIZE * 2));
         } else {
             // Classic wood gradient
-            Color woodDark = new Color(70, 40, 20);
-            Color woodLight = new Color(110, 65, 35);
-            GradientPaint framePaint = new GradientPaint(x, y, woodLight, x + w, y + h, woodDark);
+            GradientPaint framePaint = new GradientPaint(x, y, UIConstants.WOOD_LIGHT, x + w, y + h, UIConstants.WOOD_DARK);
 
             g2.setPaint(framePaint);
             g2.fillRect(x, y, w, h);
 
             // Inner shadow for depth
-            g2.setColor(new Color(0, 0, 0, 100));
+            g2.setColor(UIConstants.WOOD_INNER_SHADOW);
             g2.drawRect(x + FRAME_SIZE, y + FRAME_SIZE, w - (FRAME_SIZE * 2), h - (FRAME_SIZE * 2));
 
             // Outer highlight
-            g2.setColor(new Color(255, 255, 255, 50));
+            g2.setColor(UIConstants.WOOD_BORDER);
             g2.drawRect(x, y, w, h);
         }
     }
@@ -371,9 +365,9 @@ public class BoardPanel extends JPanel {
         GameSettings.BoardStyle style = GameSettings.getInstance().currentStyle;
 
         if (style == GameSettings.BoardStyle.MODERN_METAL) {
-            g2.setColor(new Color(220, 220, 230)); // Silver/white text
+            g2.setColor(UIConstants.METAL_TEXT); // Silver/white text
         } else {
-            g2.setColor(new Color(220,180,50)); // Gold text
+            g2.setColor(UIConstants.WOOD_TEXT); // Gold text
         }
         g2.setFont(new Font("SansSerif", Font.BOLD, 12));
         FontMetrics fm = g2.getFontMetrics();

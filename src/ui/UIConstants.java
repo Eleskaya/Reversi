@@ -27,12 +27,15 @@ public class UIConstants {
     // 1. Wood style
     public static final Color WOOD_DARK = new Color(70,40,20);
     public static final Color WOOD_LIGHT = new Color(110,65,35);
+    public static final Color WOOD_BORDER = new Color(255,255,255,50);
+    public static final Color WOOD_INNER_SHADOW = new Color(0,0,0,100);
     public static final Color WOOD_TEXT = new Color(220,180,50); // Gold-ish text for wood
 
     // 2. Metal style
     public static final Color METAL_DARK = new Color(40,40,45);
     public static final Color METAL_LIGHT = new Color(140,140,150);
     public static final Color METAL_BORDER = new Color(100,200,255,50);// Cyan-ish glow
+    public static final Color METAL_INNER_SHADOW = new Color(0,0,0,150);
     public static final Color METAL_TEXT = new Color(220,220,230);  // Silver text
 
     // 3. Gameplay highlights
