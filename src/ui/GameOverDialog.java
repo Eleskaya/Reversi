@@ -81,13 +81,15 @@ public class GameOverDialog extends JDialog {
             JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
             btnPanel.setOpaque(false);
 
-            JButton btnRematch = createButton("Rematch");
+            MarbleButton btnRematch = new MarbleButton("Rematch");
+            btnRematch.setPreferredSize(new Dimension(130,45));
             btnRematch.addActionListener(e -> {
                 dispose(); // Close dialog
                 onRematch.run(); // reset game
             });
 
-            JButton btnClose = createButton("Close");
+            MarbleButton btnClose = new MarbleButton("Close");
+            btnClose.setPreferredSize(new Dimension(110,45));
             btnClose.addActionListener(e -> dispose());
 
             btnPanel.add(btnRematch);
@@ -99,19 +101,6 @@ public class GameOverDialog extends JDialog {
             if (blackScore > whiteScore) return "BLACK WINS";
             if (whiteScore > blackScore) return "WHITE WINS";
             return "DRAW";
-        }
-
-        private JButton createButton(String text) {
-            JButton btn = new JButton(text);
-            btn.setFont(new Font("SansSerif", Font.BOLD, 14));
-            btn.setForeground(Color.WHITE);
-            btn.setBackground(new Color(40,40,40));
-            btn.setFocusPainted(false);
-            btn.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(new Color(200,200,200),1),
-                    BorderFactory.createEmptyBorder(8,20,8,20)
-            ));
-            return btn;
         }
 
         @Override

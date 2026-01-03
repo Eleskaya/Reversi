@@ -219,13 +219,19 @@ public class BoardPanel extends JPanel {
     private void handleGameOver() {
         int black = board.getPieceCount(1);
         int white = board.getPieceCount(2);
-        String winner;
-        if (black > white) winner = "Black wins!";
-        else if (black < white) winner = "White wins!";
-        else winner = "Draw!";
 
-        String message = String.format("Game Over!\nBlack: %d, White: %d\n\n%s", black, white, winner);
-        JOptionPane.showMessageDialog(this, message, "Game Over", JOptionPane.INFORMATION_MESSAGE);
+        // Find the parent window to center the dialog
+        JFrame topFrame = (JFrame) SwingUtilities.getWindowAncestor(this);
+
+        // Create and show the custom dialog
+        GameOverDialog dialog = new GameOverDialog(
+                topFrame,
+                black,
+                white,
+                () -> resetGame() // the rematch action
+        );
+
+        dialog.setVisible(true);
     }
 
     private void changeTurn() {
@@ -265,7 +271,7 @@ public class BoardPanel extends JPanel {
                 // yes -> pass turn back to original
                 String playerColor = (nextPlayer == 1) ? "Black" : "White";
                 JOptionPane.showMessageDialog(this,
-                        playerColor + "has no valid moves! Passing turn.",
+                        playerColor + " has no valid moves! Passing turn.",
                         "Pass turn", JOptionPane.INFORMATION_MESSAGE);
                 // Control stays with current player.
                 // IMPORTANT: in PvE if CPU (P2) has no moves, control comes back to Human (P1).
