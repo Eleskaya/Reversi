@@ -5,18 +5,6 @@ import java.awt.*;
 
 public class DiscRenderer {
 
-    // CACHED COLORS (Performance optimization)
-    // White pieces
-    private static final Color W_HIGHLIGHT  = new Color(255, 255, 255);
-    private static final Color W_MAIN       = new Color(230, 230, 230);
-    private static final Color W_SHADOW     = new Color (160, 160, 160);
-
-    // Black pieces
-    private static final Color B_HIGHLIGHT  = new Color(80, 80, 80);
-    private static final Color B_MAIN       = new Color(30, 30, 30);
-    private static final Color B_SHADOW     = new Color(0, 0, 0);
-
-    // Common
     private static final Color DROP_SHADOW_COLOR = new Color(0, 0, 0, 60);
     private static final Color REFLECTION_COLOR  = new Color(255, 255, 255, 50);
     private static final Color OUTLINE_COLOR     = new Color(0, 0, 0, 100);
@@ -35,9 +23,9 @@ public class DiscRenderer {
         Color[] colors;
 
         if (color.equals(Color.WHITE)) {
-            colors = new Color[]{W_HIGHLIGHT, W_MAIN, W_SHADOW};
+            colors = new Color[]{UIConstants.W_HIGHLIGHT, UIConstants.W_MAIN, UIConstants.W_SHADOW};
         } else {
-            colors = new Color[]{B_HIGHLIGHT, B_MAIN, B_SHADOW};
+            colors = new Color[]{UIConstants.B_HIGHLIGHT, UIConstants.B_MAIN, UIConstants.B_SHADOW};
         }
 
         // 3. Draw sphere
