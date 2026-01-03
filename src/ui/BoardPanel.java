@@ -229,6 +229,19 @@ public class BoardPanel extends JPanel {
     }
 
     private void changeTurn() {
+        // 1. Force a repaint immediately so the user sees the move just made
+        updateGameState();
+
+        // 2. Delay the logic check slightly to allow the UI to finish rendering
+        Timer turnTimer = new Timer(150, e -> {
+            executeTurnLogic();
+        });
+        turnTimer.setRepeats(false);
+        turnTimer.start();
+    }
+
+    // New helper method containing the actual rules logic
+    private void executeTurnLogic() {
         // 1. Try to switch to the other player
         int nextPlayer = (currentPlayer == 1) ? 2 : 1;
 
@@ -236,7 +249,7 @@ public class BoardPanel extends JPanel {
             // Next player can play
             currentPlayer = nextPlayer;
 
-            // --- FIX: Only trigger CPU if mode is PVE and it's player 2 ---
+            // trigger CPU if needed
             boolean isPvE = GameSettings.getInstance().gameType == GameSettings.GameType.PVE;
 
             if(isPvE && currentPlayer == 2) {
@@ -253,15 +266,30 @@ public class BoardPanel extends JPanel {
                 String playerColor = (nextPlayer == 1) ? "Black" : "White";
                 JOptionPane.showMessageDialog(this,
                         playerColor + "has no valid moves! Passing turn.",
-                        "Pass turn", JOptionPane.WARNING_MESSAGE);
-                // 'currentPlayer' does not change, so it stays with the one who just moved.
+                        "Pass turn", JOptionPane.INFORMATION_MESSAGE);
+                // Control stays with current player.
+                // IMPORTANT: in PvE if CPU (P2) has no moves, control comes back to Human (P1).
+                // If human (P1) has no moves, control goes back to CPU P2).
+
+                // If we are in PvE and it was the human's turn (P1), and P2 had no moves,
+                // it remains P1's turn. We don't need to do anything.
+
+                // BUT, if it was CPU's turn (P2) and human (P1) has no moves,
+                // must trigger CPU again.
+                boolean isPvE = GameSettings.getInstance().gameType == GameSettings.GameType.PVE;
+                if (isPvE && currentPlayer == 2) {
+                    Timer retryTimer = new Timer(1000, e -> performCpuMove());
+                    retryTimer.setRepeats(false);
+                    retryTimer.start();
+                }
+
             } else {
                 // no -> NEITHER player has moves. Game Over.
                 handleGameOver();
-                return; // Stop updating
             }
         }
-        updateGameState();
+        // Final UI update to reflect whose turn it is
+        repaint();
     }
 
     private void performCpuMove() {
