@@ -43,6 +43,9 @@ public class UIConstants {
     public static final Color HIGHLIGHT_BORDER = new Color(200,50,50,150);
     public static final Color GRID_LINE = new Color(0,0,0,50);
 
+    // 4. Decorations
+    public static final Color STAR_POINTS= new Color(0,0,0,90);
+
     // --- DISC RENDERER (3D lighting) ---
     // Black disc
     public static final Color B_MAIN = new Color(30,30,30);
@@ -78,6 +81,7 @@ public class UIConstants {
     public static final Font FONT_NORMAL = new Font("Segoe UI", Font.PLAIN, 14);
     public static final Font FONT_SCORE = new Font("Monospaced", Font.BOLD, 28);
     public static final Font MARBLE_BUTTON_FONT = new Font("Times New Roman", Font.BOLD, 20);
+    public static final Font COORDINATES_FONT = new Font("SansSerif", Font.BOLD, 12);
     // --- WINDOW DIMENSIONS ---
     public static final int WINDOW_WIDTH = 900;
     public static final int WINDOW_HEIGHT = 700;

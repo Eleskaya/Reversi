@@ -1,6 +1,5 @@
 package ui;
 
-import ui.DiscRenderer;
 import model.SimpleCpu;
 import model.Board;
 import model.GameRules;
@@ -12,7 +11,7 @@ import java.awt.event.MouseEvent;
 
 public class BoardPanel extends JPanel {
     private final Board board;
-    private int currentPlayer = 1; // 1=black, 2=white (start with black)
+    private int currentPlayer = Board.BLACK; // start with black
     private final ScoreBoardPanel scorePanel;
     private Point lastMove = null; // Store the row and col of the last placed piece
 
@@ -22,7 +21,6 @@ public class BoardPanel extends JPanel {
     public BoardPanel(Board board, ScoreBoardPanel scorePanel) {
         this.board = board;
         this.scorePanel = scorePanel;
-        // Set a default background (behind the board)
         setBackground(UIConstants.BG_COLOR);
 
         addMouseListener(new MouseAdapter() {
@@ -42,7 +40,7 @@ public class BoardPanel extends JPanel {
     private void handleInput(int x, int y) {
         // Block input if it's cpu turn
         boolean isPvE = GameSettings.getInstance().gameType == GameSettings.GameType.PVE;
-        if (isPvE && currentPlayer == 2) {
+        if (isPvE && currentPlayer == Board.WHITE) {
             return; // ignore clicks while cpu is thinking
         }
         // 1. Calculate actual board area (inside the frame)
@@ -130,12 +128,12 @@ public class BoardPanel extends JPanel {
                 int y = startY + r * cellSize;
 
                 // Draw grid lines
-                g2.setColor(new Color(0, 0, 0, 50)); // Semi-transparent black
+                g2.setColor(UIConstants.GRID_LINE); // Semi-transparent black
                 g2.drawRect(x, y, cellSize, cellSize);
 
                 // Star points (Reversi standard dots)
                 if ((r == 1 || r == 5) && (c == 1 || c == 5)) {
-                    g2.setColor(new Color(0, 0, 0, 100));
+                    g2.setColor(UIConstants.STAR_POINTS);
                     g2.fillOval(x + cellSize - 4, y + cellSize - 4, 8, 8);
                 }
 
@@ -153,7 +151,7 @@ public class BoardPanel extends JPanel {
 
                 // Draw piece
                 int piece = board.getPiece(r, c);
-                if (piece != 0) {
+                if (piece != Board.EMPTY) {
                     drawPiece(g2, x, y, cellSize, piece);
                 }
                 else {
@@ -161,7 +159,7 @@ public class BoardPanel extends JPanel {
 
                     // Logic: show hints if it's PvP or if it's human's turn in PvE.
                     // Typically hints for cpu are not shown
-                    boolean isHumanTurn = (GameSettings.getInstance().gameType == GameSettings.GameType.PVP) || (currentPlayer == 1);
+                    boolean isHumanTurn = (GameSettings.getInstance().gameType == GameSettings.GameType.PVP) || (currentPlayer == Board.BLACK);
 
                     if (isHumanTurn && GameRules.isValidMove(board, r, c, currentPlayer)) {
                         GameSettings settings = GameSettings.getInstance();
@@ -217,8 +215,8 @@ public class BoardPanel extends JPanel {
     }
 
     private void handleGameOver() {
-        int black = board.getPieceCount(1);
-        int white = board.getPieceCount(2);
+        int black = board.getPieceCount(Board.BLACK);
+        int white = board.getPieceCount(Board.WHITE);
 
         // Find the parent window to center the dialog
         JFrame topFrame = (JFrame) SwingUtilities.getWindowAncestor(this);
@@ -228,7 +226,7 @@ public class BoardPanel extends JPanel {
                 topFrame,
                 black,
                 white,
-                () -> resetGame() // the rematch action
+                this::resetGame // the rematch action
         );
 
         dialog.setVisible(true);
@@ -239,9 +237,7 @@ public class BoardPanel extends JPanel {
         updateGameState();
 
         // 2. Delay the logic check slightly to allow the UI to finish rendering
-        Timer turnTimer = new Timer(150, e -> {
-            executeTurnLogic();
-        });
+        Timer turnTimer = new Timer(150, e -> executeTurnLogic());
         turnTimer.setRepeats(false);
         turnTimer.start();
     }
@@ -249,7 +245,7 @@ public class BoardPanel extends JPanel {
     // New helper method containing the actual rules logic
     private void executeTurnLogic() {
         // 1. Try to switch to the other player
-        int nextPlayer = (currentPlayer == 1) ? 2 : 1;
+        int nextPlayer = (currentPlayer == Board.BLACK) ? Board.WHITE : Board.BLACK;
 
         if (GameRules.hasValidMoves(board, nextPlayer)) {
             // Next player can play
@@ -258,7 +254,7 @@ public class BoardPanel extends JPanel {
             // trigger CPU if needed
             boolean isPvE = GameSettings.getInstance().gameType == GameSettings.GameType.PVE;
 
-            if(isPvE && currentPlayer == 2) {
+            if(isPvE && currentPlayer == Board.WHITE) {
                 // Use a Timer to create a small delay
                 Timer timer = new Timer(1000, e -> performCpuMove());
                 timer.setRepeats(false);
@@ -269,7 +265,7 @@ public class BoardPanel extends JPanel {
             // Check if the original player has moves
             if (GameRules.hasValidMoves(board, currentPlayer)) {
                 // yes -> pass turn back to original
-                String playerColor = (nextPlayer == 1) ? "Black" : "White";
+                String playerColor = (nextPlayer == Board.BLACK) ? "Black" : "White";
 
                 // Find the parent window to center the custom dialog
                 JFrame topFrame = (JFrame) SwingUtilities.getWindowAncestor(this);
@@ -291,7 +287,7 @@ public class BoardPanel extends JPanel {
                 // BUT, if it was CPU's turn (P2) and human (P1) has no moves,
                 // must trigger CPU again.
                 boolean isPvE = GameSettings.getInstance().gameType == GameSettings.GameType.PVE;
-                if (isPvE && currentPlayer == 2) {
+                if (isPvE && currentPlayer == Board.WHITE) {
                     Timer retryTimer = new Timer(1000, e -> performCpuMove());
                     retryTimer.setRepeats(false);
                     retryTimer.start();
@@ -331,6 +327,17 @@ public class BoardPanel extends JPanel {
        GameSettings.BoardStyle style = GameSettings.getInstance().currentStyle;
 
         if (style == GameSettings.BoardStyle.MODERN_METAL) {
+
+            // statements:
+            //GradientPaint framePaint
+            // g2.setPaint
+            // g2.fillRect
+            // g2.setColor - border
+            // g2.drawRect
+            // g2.setColor - shadow
+            // g2.drawRect
+
+
             // --- MODERN METAL STYLE ---
             GradientPaint framePaint = new GradientPaint(x, y, UIConstants.METAL_LIGHT, x+w, y+h, UIConstants.METAL_DARK);
             g2.setPaint(framePaint);
@@ -369,7 +376,7 @@ public class BoardPanel extends JPanel {
         } else {
             g2.setColor(UIConstants.WOOD_TEXT); // Gold text
         }
-        g2.setFont(new Font("SansSerif", Font.BOLD, 12));
+        g2.setFont(UIConstants.COORDINATES_FONT);
         FontMetrics fm = g2.getFontMetrics();
 
         char[] letters = {'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'};
@@ -397,7 +404,7 @@ public class BoardPanel extends JPanel {
 
     private void updateGameState() {
         if (scorePanel != null) {
-            scorePanel.updateScores(board.getPieceCount(1), board.getPieceCount(2));
+            scorePanel.updateScores(board.getPieceCount(Board.BLACK), board.getPieceCount(Board.WHITE));
         }
         repaint();
     }
@@ -408,7 +415,7 @@ public class BoardPanel extends JPanel {
      */
     public void resetGame() {
         board.reset();
-        currentPlayer = 1;
+        currentPlayer = Board.BLACK;
         lastMove = null;
         updateGameState();
     }
