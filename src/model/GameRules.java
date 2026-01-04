@@ -47,14 +47,15 @@ public class GameRules {
      * </p>
      */
     public static boolean isValidMove(Board board, int r, int c, int player) {
-        // 1. Check basic constraints
-        if (!board.isValidCell(r, c) || board.getPiece(r, c) != 0) {
+        // 1. Check basic constraints: must be a valid cell and EMPTY
+        if (!board.isValidCell(r, c) || board.getPiece(r, c) != Board.EMPTY) {
             return false;
         }
 
-        // 2. Check all 8 directions
-        int opponent = (player == 1) ? 2 : 1;
+        // 2. Determine opponent
+        int opponent = getOpponent(player);
 
+        // 3. Check all 8 directions
         for (int[] dir : DIRECTIONS) {
             if (checkDirection(board, r, c, dir[0], dir[1], player, opponent)) {
                 return true; // As soon as one direction is valid, the move is valid
@@ -81,7 +82,7 @@ public class GameRules {
                 // Found own piece. Valid ONLY if at least one opponent was found before own piece.
                 return foundOpponent;
             } else {
-                // Empty cell (0). Break sequence.
+                // Empty cell (Board.EMPTY). Break sequence.
                 return false;
             }
 
@@ -102,7 +103,7 @@ public class GameRules {
     public static void processMove(Board board, int r, int c, int player) {
         board.setPiece(r, c, player); // Place the piece
 
-        int opponent = (player == 1) ? 2 : 1;
+        int opponent = getOpponent(player);
 
         // Check all 8 directions again to find pieces to flip
         for (int[] dir : DIRECTIONS) {
@@ -149,12 +150,12 @@ public class GameRules {
      */
     public static int countFlips(Board board, int r, int c, int player) {
         // 1. Basic validation
-        if (!board.isValidCell(r, c) || board.getPiece(r, c) != 0) {
+        if (!board.isValidCell(r, c) || board.getPiece(r, c) != Board.EMPTY) {
             return 0;
         }
 
         int totalFlips = 0;
-        int opponent = (player == 1) ? 2 : 1;
+        int opponent = getOpponent(player);
 
         // 2. Check all directions
         for (int[] dir : DIRECTIONS) {
@@ -184,5 +185,12 @@ public class GameRules {
             cCurr += dCol;
         }
         return 0; // Hit wall
+    }
+
+    /**
+     * Helper to determine the opponent's ID
+     */
+    private static int getOpponent(int player) {
+        return (player == Board.BLACK) ? Board.WHITE : Board.BLACK;
     }
 }
