@@ -328,45 +328,46 @@ public class BoardPanel extends JPanel {
 
         if (style == GameSettings.BoardStyle.MODERN_METAL) {
 
-            // statements:
-            //GradientPaint framePaint
-            // g2.setPaint
-            // g2.fillRect
-            // g2.setColor - border
-            // g2.drawRect
-            // g2.setColor - shadow
-            // g2.drawRect
-
-
             // --- MODERN METAL STYLE ---
-            GradientPaint framePaint = new GradientPaint(x, y, UIConstants.METAL_LIGHT, x+w, y+h, UIConstants.METAL_DARK);
-            g2.setPaint(framePaint);
-            g2.fillRect(x, y, w, h);
-
-            // Cool bluish highlight border
-            g2.setColor(UIConstants.METAL_BORDER);
-            g2.drawRect(x, y, w, h);
-
-            // Dark inner shadow
-            g2.setColor(UIConstants.METAL_INNER_SHADOW);
-            g2.drawRect(x + FRAME_SIZE, y + FRAME_SIZE, w - (FRAME_SIZE * 2), h - (FRAME_SIZE * 2));
+            drawThemedFrame(g2, x, y, w, h,
+                    UIConstants.METAL_LIGHT,
+                    UIConstants.METAL_DARK,
+                    UIConstants.METAL_BORDER,
+                    UIConstants.METAL_INNER_SHADOW
+            );
         } else {
-            // Classic wood gradient
-            GradientPaint framePaint = new GradientPaint(x, y, UIConstants.WOOD_LIGHT, x + w, y + h, UIConstants.WOOD_DARK);
 
-            g2.setPaint(framePaint);
-            g2.fillRect(x, y, w, h);
-
-            // Inner shadow for depth
-            g2.setColor(UIConstants.WOOD_INNER_SHADOW);
-            g2.drawRect(x + FRAME_SIZE, y + FRAME_SIZE, w - (FRAME_SIZE * 2), h - (FRAME_SIZE * 2));
-
-            // Outer highlight
-            g2.setColor(UIConstants.WOOD_BORDER);
-            g2.drawRect(x, y, w, h);
+            // --- CLASSIC WOODEN STYLE ---
+            drawThemedFrame(g2, x, y, w, h,
+                    UIConstants.WOOD_LIGHT,
+                    UIConstants.WOOD_DARK,
+                    UIConstants.WOOD_BORDER,
+                    UIConstants.WOOD_INNER_SHADOW
+            );
         }
     }
 
+    /**
+     * Helper method to draw a themed frame
+     */
+    private void drawThemedFrame(Graphics2D g2, int x, int y, int w, int h,
+                                 Color gradLight, Color gradDark,
+                                 Color outerBorder, Color innerShadow) {
+
+        // 1. Background gradient
+        GradientPaint framePaint = new GradientPaint(x, y, gradLight, x+w, y+h, gradDark);
+        g2.setPaint(framePaint);
+        g2.fillRect(x, y, w, h);
+
+        // 2. Outer border/highlight
+        g2.setColor(outerBorder);
+        g2.drawRect(x, y, w, h);
+
+        // 3. Inner shadow
+        g2.setColor(innerShadow);
+        g2.drawRect(x + FRAME_SIZE, y + FRAME_SIZE, w - (FRAME_SIZE * 2), h - (FRAME_SIZE * 2));
+
+    }
     private void drawCoordinates(Graphics2D g2, int startX, int startY, int cellSize, int boardSize) {
         // 1. Choose text color based on style
         GameSettings.BoardStyle style = GameSettings.getInstance().currentStyle;
