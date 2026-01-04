@@ -13,7 +13,11 @@ public class Board {
     public static final int ROWS = 8;
     public static final int COLS = 8;
 
-    // 0 = empty, 1 = black, 2 = white
+    // REFACTOR: constants to avoid magic numbers
+    public static final int EMPTY = 0;
+    public static final int BLACK = 1;
+    public static final int WHITE = 2;
+
     private final int[][] grid;
 
     public Board() {
@@ -23,13 +27,16 @@ public class Board {
 
     private void initializeBoard() {
         // Clear board
-        for (int[] row : grid) Arrays.fill(row, 0);
+        for (int[] row : grid) Arrays.fill(row, EMPTY);
 
-        // Standard Reversi setup
-        grid[3][3] = 2; // white
-        grid[3][4] = 1; // black
-        grid[4][3] = 1; // black
-        grid[4][4] = 2; // white
+        // Standard Reversi setup (center 4 squares)
+        int midRow = ROWS / 2;
+        int midCol = COLS / 2;
+
+        grid[midRow - 1][midCol - 1] = WHITE; // 3,3
+        grid[midRow - 1][midCol]     = BLACK; // 3,4
+        grid[midRow][midCol - 1]     = BLACK; // 4,3
+        grid[midRow][midCol]         = WHITE; // 4,4
     }
 
     /**
