@@ -60,12 +60,24 @@ public class UIConstants {
     // Silver (tie/metal)
     public static final Color SILVER_DARK = new Color(150,150,160);
     public static final Color SILVER_LIGHT = new Color(220,220,230);
+    // Plate bevel
+    public static final Color PLATE_HIGHLIGHT = new Color(255,255,255,100);
+    public static final Color PLATE_SHADOW = new Color(0,0,0,50);
+
+    // --- MARBLE BUTTON ---
+    public static final Color IVORY_BASE = new Color(235, 233, 220);
+    public static final Color CLOUD_COLOR = new Color(200, 198, 190);
+    public static final Color DARKER_BORDER = new Color(100, 100, 105);
+    public static final Color MARBLE_DARK = new Color(0,0,0,30);
+    public static final Color MARBLE_LIGHT = new Color(255,255,255,60);
+    public static final Color MARBLE_TEXT = new Color(30,30,30);
+    public static final Color MARBLE_FOREGROUND = new Color(40,40,45);
 
     // --- FONTS ---
     public static final Font FONT_TITLE = new Font("Segoe UI", Font.BOLD, 24);
     public static final Font FONT_NORMAL = new Font("Segoe UI", Font.PLAIN, 14);
     public static final Font FONT_SCORE = new Font("Monospaced", Font.BOLD, 28);
-
+    public static final Font MARBLE_BUTTON_FONT = new Font("Times New Roman", Font.BOLD, 20);
     // --- WINDOW DIMENSIONS ---
     public static final int WINDOW_WIDTH = 900;
     public static final int WINDOW_HEIGHT = 700;

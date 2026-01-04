@@ -114,11 +114,11 @@ public class GameOverDialog extends JDialog {
             // 1. Draw plate background
             Color darkMetal, lightMetal;
             if (blackScore == whiteScore) { // Draw: silver
-                darkMetal = new Color(150,150,160);
-                lightMetal = new Color(220,220,230);
+                darkMetal = UIConstants.SILVER_DARK;
+                lightMetal = UIConstants.SILVER_LIGHT;
             } else { // Winner: gold
-                darkMetal = new Color(180, 140, 50);
-                lightMetal = new Color(255, 230, 150);
+                darkMetal = UIConstants.GOLD_DARK;
+                lightMetal = UIConstants.GOLD_LIGHT;
             }
 
             GradientPaint platePaint = new GradientPaint(0, 0, darkMetal, w, h, lightMetal);
@@ -126,10 +126,10 @@ public class GameOverDialog extends JDialog {
             g2.fillRoundRect(5, 5, w-10, h-10, 20, 20);
 
             // 3. Draw inner bevel to look carved
-            g2.setColor(new Color(255,255,255,100)); // highlight
+            g2.setColor(UIConstants.PLATE_HIGHLIGHT); // highlight
             g2.drawRoundRect(7,7,w-14,h-14,18,18);
 
-            g2.setColor(new Color(0,0,0,50)); // shadow
+            g2.setColor(UIConstants.PLATE_SHADOW); // shadow
             g2.drawRoundRect(5,5,w-10,h-10,20,20);
         }
     }

@@ -54,9 +54,9 @@ public class PassTurnDialog extends JDialog {
         private Color getTextColor() {
             // Gold text for wood, silver/white for metal
             if (GameSettings.getInstance().currentStyle == GameSettings.BoardStyle.MODERN_METAL) {
-                return new Color(220,220,230);
+                return UIConstants.METAL_TEXT;
             } else {
-                return new Color(255,215,0); // Gold
+                return UIConstants.WOOD_TEXT; // Gold
             }
         }
 
@@ -73,26 +73,22 @@ public class PassTurnDialog extends JDialog {
 
             if (style == GameSettings.BoardStyle.MODERN_METAL) {
                 // --- METAL STYLE ---
-                Color metalDark = new Color(40,40,45);
-                Color metalLight = new Color(100,100,110);
-                GradientPaint gp = new GradientPaint(0, 0, metalLight, w, h, metalDark);
+                GradientPaint gp = new GradientPaint(0, 0, UIConstants.METAL_LIGHT, w, h, UIConstants.METAL_DARK);
                 g2.setPaint(gp);
                 g2.fillRoundRect(5,5,w-10,h-10,20,20);
 
                 // Blue/cyan border
-                g2.setColor(new Color(100,200,255,100));
+                g2.setColor(UIConstants.METAL_BORDER);
                 g2.setStroke(new BasicStroke(2));
                 g2.drawRoundRect(5,5,w-10,h-10,20,20);
             } else {
                 // --- WOOD STYLE ---
-                Color woodDark = new Color(70,40,20);
-                Color woodLight = new Color(110,65,35);
-                GradientPaint gp = new GradientPaint(0, 0, woodLight, w, h, woodLight);
+                GradientPaint gp = new GradientPaint(0, 0, UIConstants.WOOD_LIGHT, w, h, UIConstants.WOOD_DARK);
                 g2.setPaint(gp);
                 g2.fillRoundRect(5,5,w-10,h-10,20,20);
 
                 // Gold border
-                g2.setColor(new Color(255,215,0,100));
+                g2.setColor(UIConstants.WOOD_BORDER);
                 g2.setStroke(new BasicStroke(2));
                 g2.drawRoundRect(5,5,w-10,h-10,20,20);
             }
