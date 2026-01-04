@@ -7,18 +7,21 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * A simple computer opponent using a "Greedy" strategy.
+ * A simple computer opponent.
  * <p>
  *     <strong>Strategy:</strong> it evaluates all legal moves and chooses the one
- *     that results in the highest number of flipped pieces immediately.
+ *     that results in either minimum/median/maximum number of flipped pieces immediately
+ *     according to the difficulty chosen.
  * </p>
  */
 public class SimpleCpu {
 
+    private final Random random = new Random();
+
     // Helper class to store a move and its "strength" (flip count)
     private static class MoveOption implements Comparable<MoveOption> {
-        Point point;
-        int flipCount;
+        final Point point;
+        final int flipCount;
 
         MoveOption(Point p, int count) {
             this.point = p;
@@ -45,7 +48,6 @@ public class SimpleCpu {
                 if (GameRules.isValidMove(board, r, c, playerColor)) {
                     // Calculate how many pieces this move would flip
                     int score = GameRules.countFlips(board, r, c, playerColor);
-
                     options.add(new MoveOption(new Point(r, c), score));
                 }
             }
@@ -58,22 +60,9 @@ public class SimpleCpu {
         Collections.sort(options);
 
         // 3. Determine target score based on difficulty
-        GameSettings.Difficulty difficulty = GameSettings.getInstance().difficulty;
-        int targetScore;
+        int targetScore = calculateTargetScore(options);
 
-        if (difficulty == GameSettings.Difficulty.EASY) {
-            // easy: aim for the minimum possible flips
-            targetScore = options.get(0).flipCount;
-        } else if (difficulty == GameSettings.Difficulty.MEDIUM) {
-            // medium: aim for the median possible flips
-            int middleIndex = options.size() / 2;
-            targetScore = options.get(middleIndex).flipCount;
-        } else {
-            // hard: aim for maximum possible flips
-            targetScore = options.get(options.size() - 1).flipCount;
-        }
-
-        // 4. Filter candidayes that match the target score
+        // 4. Filter candidates that match the target score
         // if there are multiple moves with the same score, pick randomly among them
         List<Point> bestCandidates = new ArrayList<>();
         for (MoveOption move : options) {
@@ -83,7 +72,19 @@ public class SimpleCpu {
         }
 
         // 5. pick a random move from the best candidates
-        Random rand = new Random();
-        return bestCandidates.get(rand.nextInt(bestCandidates.size()));
+        return bestCandidates.get(random.nextInt(bestCandidates.size()));
+    }
+
+    /**
+     * Helper: selects the target flip count based on difficulty level
+     */
+    private int calculateTargetScore(List<MoveOption> options) {
+        GameSettings.Difficulty difficulty = GameSettings.getInstance().difficulty;
+        switch (difficulty) {
+            case EASY: return options.get(0).flipCount;  // aim for the minimum possible flips
+            case HARD: return options.get(options.size() - 1).flipCount; // aim for the maximum possible flips
+            case MEDIUM:
+            default: return options.get(options.size() / 2).flipCount; // aim for the median possible flips
+        }
     }
 }
