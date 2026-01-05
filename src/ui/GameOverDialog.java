@@ -24,16 +24,25 @@ public class GameOverDialog extends JDialog {
     }
 
     private class AwardPanel extends JPanel {
+
+        // Layout constants
+        private static final Dimension DIALOG_SIZE = new Dimension(450, 300);
+        private static final Dimension ICON_SIZE = new Dimension(45, 45);
+
+        // Buttons size
+        private static final Dimension BTN_REMATCH_SIZE = new Dimension(130,45);
+        private static final Dimension BTN_CLOSE_SIZE = new Dimension(110,45);
+
         public AwardPanel() {
-            setPreferredSize(new Dimension(450, 300));
+            setPreferredSize(DIALOG_SIZE);
             setLayout(new BorderLayout());
             setOpaque(false);
             setBorder(BorderFactory.createEmptyBorder(20,20,20,20));
 
             // 1. Top section (title)
             JLabel titleLabel = new JLabel(getWinnerTitle(), SwingConstants.CENTER);
-            titleLabel.setFont(new Font("Serif", Font.BOLD, 32));
-            titleLabel.setForeground(new Color(50,40,30)); // Dark text
+            titleLabel.setFont(UIConstants.FONT_DIALOG_TITLE);
+            titleLabel.setForeground(UIConstants.DIALOG_TEXT_DARK);
             add(titleLabel, BorderLayout.NORTH);
 
             // 2. Center section (score and icon)
@@ -43,8 +52,8 @@ public class GameOverDialog extends JDialog {
             // Score text
             String scoreText = String.format("Black  %d  -  %d  White", blackScore, whiteScore);
             JLabel scoreLabel = new JLabel(scoreText);
-            scoreLabel.setFont(new Font("SansSerif", Font.BOLD, 22));
-            scoreLabel.setForeground(new Color(60,60,60));
+            scoreLabel.setFont(UIConstants.FONT_DIALOG_BODY);
+            scoreLabel.setForeground(UIConstants.DIALOG_TEXT_BODY);
 
             // Winner icon
             JLabel iconLabel = new JLabel() {
@@ -54,16 +63,25 @@ public class GameOverDialog extends JDialog {
                     Graphics2D g2 = (Graphics2D) g;
                     g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-                    if (blackScore > whiteScore) g2.setColor(Color.BLACK);
-                    else if (whiteScore > blackScore) g2.setColor(Color.WHITE);
-                    else g2.setColor(Color.GRAY);
+                    int size = Math.min(getWidth(), getHeight());
 
-                    g2.fillOval(0,0,40,40);
-                    g2.setColor(new Color(0,0,0,50));
-                    g2.drawOval(0,0,40,40);
+                    if (blackScore > whiteScore) {
+                        DiscRenderer.drawDisc(g2, 0, 0, size, Color.BLACK);
+                    }
+                    else if (whiteScore > blackScore) {
+                        DiscRenderer.drawDisc(g2, 0, 0, size, Color.WHITE);
+                    }
+                    else {
+                        g2.setColor(Color.GRAY);
+                        g2.fillOval(0, 0, size, size);
+                        g2.setColor(new Color(0,0,0,50));
+                        g2.drawOval(0, 0, size, size);
+                    }
                 }
                 @Override
-                public Dimension getPreferredSize() { return new Dimension(45,45); }
+                public Dimension getPreferredSize() {
+                    return ICON_SIZE;
+                }
             };
 
             GridBagConstraints gbc = new GridBagConstraints();
@@ -82,14 +100,14 @@ public class GameOverDialog extends JDialog {
             btnPanel.setOpaque(false);
 
             MarbleButton btnRematch = new MarbleButton("Rematch");
-            btnRematch.setPreferredSize(new Dimension(130,45));
+            btnRematch.setPreferredSize(BTN_REMATCH_SIZE);
             btnRematch.addActionListener(e -> {
                 dispose(); // Close dialog
                 onRematch.run(); // reset game
             });
 
             MarbleButton btnClose = new MarbleButton("Close");
-            btnClose.setPreferredSize(new Dimension(110,45));
+            btnClose.setPreferredSize(BTN_CLOSE_SIZE);
             btnClose.addActionListener(e -> dispose());
 
             btnPanel.add(btnRematch);

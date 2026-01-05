@@ -57,6 +57,9 @@ public class UIConstants {
     // Plate bevel
     public static final Color PLATE_HIGHLIGHT = new Color(255,255,255,100);
     public static final Color PLATE_SHADOW = new Color(0,0,0,50);
+    // Text
+    public static final Color DIALOG_TEXT_DARK = new Color(50,40,30);
+    public static final Color DIALOG_TEXT_BODY = new Color(60,60,60);
 
     // --- MARBLE BUTTON ---
     public static final Color IVORY_BASE = new Color(235, 233, 220);
@@ -74,6 +77,10 @@ public class UIConstants {
     public static final Font MARBLE_BUTTON_FONT = new Font("Times New Roman", Font.BOLD, 20);
     public static final Font COORDINATES_FONT = new Font("SansSerif", Font.BOLD, 12);
     public static final Font FONT_MAIN_MENU = new Font("Serif", Font.BOLD, 64);
+
+    public static final Font FONT_DIALOG_TITLE = new Font("Serif", Font.BOLD, 32);
+    public static final Font FONT_DIALOG_BODY = new Font("SansSerif", Font.BOLD, 22);
+
     // --- WINDOW DIMENSIONS ---
     public static final int WINDOW_WIDTH = 900;
     public static final int WINDOW_HEIGHT = 700;
