@@ -2,16 +2,26 @@ package screens;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.function.Consumer;
 
-import ui.*;
+import ui.MarbleButton;
+import ui.ToggleMarbleButton;
+import ui.BoardBackgroundPanel;
+import ui.UIConstants;
 import model.GameSettings;
 
-public class SettingsPanel extends BoardBackgroundPanel{
+public class SettingsPanel extends BoardBackgroundPanel {
+
     private CardLayout cardLayout;
     private JPanel mainContainer;
-
-    // GridBag contraints helper
     private GridBagConstraints gbc;
+
+    // Dimensions for layout consistency
+    private static final Dimension DIM_BTN_SMALL = new Dimension(90, 40); // for rows with 3 buttons
+    private static final Dimension DIM_BTN_LARGE = new Dimension(137, 40); // for rows with 2 buttons
+    private static final Dimension DIM_BTN_BACK_SETTINGS = new Dimension(220, 50); // back button
+    // Local font for section headers
+    private static final Font FONT_LABEL = new Font("Segoe UI", Font.BOLD, 18);
 
     public SettingsPanel(CardLayout layout, JPanel container) {
         this.cardLayout = layout;
@@ -19,10 +29,13 @@ public class SettingsPanel extends BoardBackgroundPanel{
 
         setLayout(new GridBagLayout());
 
+        // Helper reference
+        GameSettings settings = GameSettings.getInstance();
+
         // TITLE
         JLabel title = new JLabel("SETTINGS");
         title.setFont(UIConstants.FONT_TITLE);
-        title.setForeground(Color.WHITE);
+        title.setForeground(UIConstants.TEXT_COLOR);
 
         // FORM PANEL
         // Inner panel that will hold the aligned grid of settings
@@ -38,26 +51,71 @@ public class SettingsPanel extends BoardBackgroundPanel{
 
         // BOARD COLOR (Theme)
         JPanel themePanel = createButtonContainer();
-        addThemeToggle("Green", GameSettings.Theme.GREEN_FELT, themePanel);
-        addThemeToggle("Red", GameSettings.Theme.RED_VELVET, themePanel);
-        addThemeToggle("Blue", GameSettings.Theme.BLUE_BAIZE, themePanel);
+
+        addOption(themePanel,
+                "Green",
+                GameSettings.Theme.GREEN_FELT,
+                settings.currentTheme,
+                DIM_BTN_SMALL,
+                val -> settings.currentTheme = val);
+
+        addOption(themePanel,
+                "Red",
+                GameSettings.Theme.RED_VELVET,
+                settings.currentTheme,
+                DIM_BTN_SMALL,
+                val -> settings.currentTheme = val);
+
+        addOption(themePanel,
+                "Blue",
+                GameSettings.Theme.BLUE_BAIZE,
+                settings.currentTheme,
+                DIM_BTN_SMALL,
+                val -> settings.currentTheme = val);
+
         addFormRow(formPanel, "Theme: ", themePanel, 0);
 
         // PLAYER COLOR
         JPanel colorPanel = createButtonContainer();
-        addPlayerToggle("Black", GameSettings.PlayerColor.BLACK, colorPanel);
-        addPlayerToggle("White", GameSettings.PlayerColor.WHITE, colorPanel);
+
+        addOption(colorPanel,
+                "Black",
+                GameSettings.PlayerColor.BLACK,
+                settings.player1Color,
+                DIM_BTN_LARGE,
+                val -> settings.player1Color = val);
+
+        addOption(colorPanel,
+                "White",
+                GameSettings.PlayerColor.WHITE,
+                settings.player1Color,
+                DIM_BTN_LARGE,
+                val -> settings.player1Color = val);
+
         addFormRow(formPanel, "Play as: ", colorPanel, 1);
 
         // BOARD STYLE
         JPanel stylePanel = createButtonContainer();
-        addStyleToggle("Classic", GameSettings.BoardStyle.CLASSIC_WOOD, stylePanel);
-        addStyleToggle("Modern", GameSettings.BoardStyle.MODERN_METAL, stylePanel);
+
+        addOption(stylePanel,
+                "Classic",
+                GameSettings.BoardStyle.CLASSIC_WOOD,
+                settings.currentStyle,
+                DIM_BTN_LARGE,
+                val -> settings.currentStyle = val);
+
+        addOption(stylePanel,
+                "Modern",
+                GameSettings.BoardStyle.MODERN_METAL,
+                settings.currentStyle,
+                DIM_BTN_LARGE,
+                val -> settings.currentStyle = val);
+
         addFormRow(formPanel, "Board Style: ", stylePanel, 2);
 
         // --- SEPARATOR ---
         JSeparator sep = new JSeparator();
-        sep.setForeground(new Color(255,255,255,100));
+        sep.setForeground(UIConstants.SETTINGS_SEPARATOR);
         gbc.gridx = 0;
         gbc.gridy = 3;
         gbc.gridwidth = 2;
@@ -67,15 +125,47 @@ public class SettingsPanel extends BoardBackgroundPanel{
 
         // Difficulty
         JPanel diffPanel = createButtonContainer();
-        addDifficultyToggle("Easy", GameSettings.Difficulty.EASY, diffPanel);
-        addDifficultyToggle("Medium", GameSettings.Difficulty.MEDIUM, diffPanel);
-        addDifficultyToggle("Hard", GameSettings.Difficulty.HARD, diffPanel);
+
+        addOption(diffPanel,
+                "Easy",
+                GameSettings.Difficulty.EASY,
+                settings.difficulty,
+                DIM_BTN_SMALL,
+                val -> settings.difficulty = val);
+
+        addOption(diffPanel,
+                "Medium",
+                GameSettings.Difficulty.MEDIUM,
+                settings.difficulty,
+                DIM_BTN_SMALL,
+                val -> settings.difficulty = val);
+
+        addOption(diffPanel,
+                "Hard",
+                GameSettings.Difficulty.HARD,
+                settings.difficulty,
+                DIM_BTN_SMALL,
+                val -> settings.difficulty = val);
+
         addFormRow(formPanel, "Difficulty: ", diffPanel, 4);
 
         // Game mode
         JPanel modePanel = createButtonContainer();
-        addModeToggle("CPU", GameSettings.GameType.PVE, modePanel);
-        addModeToggle("Human", GameSettings.GameType.PVP, modePanel);
+
+        addOption(modePanel,
+                "CPU",
+                GameSettings.GameType.PVE,
+                settings.gameType,
+                DIM_BTN_LARGE,
+                val -> settings.gameType = val);
+
+        addOption(modePanel,
+                "Human",
+                GameSettings.GameType.PVP,
+                settings.gameType,
+                DIM_BTN_LARGE,
+                val -> settings.gameType = val);
+
         addFormRow(formPanel, "Opponent: ", modePanel, 5);
 
         // --- ASSEMBLE MAIN PANEL ---
@@ -90,7 +180,7 @@ public class SettingsPanel extends BoardBackgroundPanel{
 
         // --- BACK BUTTON ---
         MarbleButton btnBack = new MarbleButton("Save & Back");
-        btnBack.setPreferredSize(new Dimension(220, 50));
+        btnBack.setPreferredSize(DIM_BTN_BACK_SETTINGS);
         btnBack.addActionListener(e -> {
             cardLayout.show(mainContainer, "Menu");
             mainContainer.repaint();
@@ -102,10 +192,38 @@ public class SettingsPanel extends BoardBackgroundPanel{
     }
 
     // --- HELPER METHODS ---
+
+    /**
+     * Generic method to add a toggle button for any setting type.
+     * @param panel The container panel
+     * @param label Text for the button
+     * @param value The value this button represents (e.g. Theme.RED)
+     * @param currentSetting The currently active setting (to check if selected)
+     * @param size Preferred size of the button
+     * @param onSelect Lambda to execute when clicked
+     * @param <T> The type of setting (Enum)
+     */
+    private <T> void addOption(JPanel panel, String label, T value, T currentSetting, Dimension size, Consumer<T> onSelect) {
+        ToggleMarbleButton btn = new ToggleMarbleButton(label);
+        btn.setPreferredSize(size);
+
+        // Set initial state
+        if (currentSetting == value) {
+            btn.setSelected(true);
+        }
+
+        btn.addActionListener(e -> {
+            clearSelection(panel);
+            btn.setSelected(true);
+            onSelect.accept(value); // update the model
+        });
+
+        panel.add(btn);
+    }
     private void addFormRow(JPanel panel, String labelText, Component buttons, int row) {
         JLabel l = new JLabel(labelText);
-        l.setForeground(Color.WHITE);
-        l.setFont(new Font("Serif", Font.BOLD, 18));
+        l.setForeground(UIConstants.TEXT_COLOR);
+        l.setFont(FONT_LABEL);
         l.setHorizontalAlignment(SwingConstants.RIGHT);
 
         gbc.gridx = 0;
@@ -123,68 +241,6 @@ public class SettingsPanel extends BoardBackgroundPanel{
         JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
         p.setOpaque(false);
         return p;
-    }
-
-    // --- TOGGLE HELPERS ---
-
-    private void addThemeToggle(String name, GameSettings.Theme theme, JPanel panel) {
-        ToggleMarbleButton btn = new ToggleMarbleButton(name);;
-        btn.setPreferredSize(new Dimension(90, 40));
-        if (GameSettings.getInstance().currentTheme == theme) btn.setSelected(true);
-        btn.addActionListener(e -> {
-            clearSelection(panel);
-            btn.setSelected(true);
-            GameSettings.getInstance().currentTheme = theme;
-        });
-        panel.add(btn);
-    }
-
-    private void addPlayerToggle(String name, GameSettings.PlayerColor color, JPanel panel) {
-        ToggleMarbleButton btn = new ToggleMarbleButton(name);
-        btn.setPreferredSize(new Dimension(137,40));
-        if (GameSettings.getInstance().player1Color == color) btn.setSelected(true);
-        btn.addActionListener(e -> {
-            clearSelection(panel);
-            btn.setSelected(true);
-            GameSettings.getInstance().player1Color = color;
-        });
-        panel.add(btn);
-    }
-
-    private void addStyleToggle(String name, GameSettings.BoardStyle style, JPanel panel) {
-        ToggleMarbleButton btn = new ToggleMarbleButton(name);
-        btn.setPreferredSize(new Dimension(137, 40));
-        if (GameSettings.getInstance().currentStyle == style) btn.setSelected(true);
-        btn.addActionListener(e -> {
-            clearSelection(panel);
-            btn.setSelected(true);
-            GameSettings.getInstance().currentStyle = style;
-        });
-        panel.add(btn);
-    }
-
-    private void addDifficultyToggle(String name, GameSettings.Difficulty diff, JPanel panel) {
-        ToggleMarbleButton btn = new ToggleMarbleButton(name);
-        btn.setPreferredSize(new Dimension(90, 40));
-        if (GameSettings.getInstance().difficulty == diff) btn.setSelected(true);
-        btn.addActionListener(e -> {
-            clearSelection(panel);
-            btn.setSelected(true);
-            GameSettings.getInstance().difficulty = diff;
-        });
-        panel.add(btn);
-    }
-
-    private void addModeToggle(String name, GameSettings.GameType type, JPanel panel) {
-        ToggleMarbleButton btn = new ToggleMarbleButton(name);
-        btn.setPreferredSize(new Dimension(137, 40));
-        if (GameSettings.getInstance().gameType == type) btn.setSelected(true);
-        btn.addActionListener(e -> {
-            clearSelection(panel);
-            btn.setSelected(true);
-            GameSettings.getInstance().gameType = type;
-        });
-        panel.add(btn);
     }
 
     private void clearSelection(JPanel panel) {

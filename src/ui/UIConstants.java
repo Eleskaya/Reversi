@@ -16,8 +16,9 @@ public class UIConstants {
     // --- GENERAL UI ---
     public static final Color BG_COLOR = new Color(40, 44, 52); // Dark grey
     public static final Color PANEL_COLOR = new Color(33, 37, 43); // Darker grey
-    public static final Color TEXT_COLOR = new Color(171, 178, 191); // Soft white
+    public static final Color TEXT_COLOR = Color.WHITE;
     public static final Color ACCENT_COLOR = new Color(97, 175, 239); // Soft blue
+    public static final Color SETTINGS_SEPARATOR = new Color(255,255,255,100);
 
     // --- SCOREBOARD ---
     public static final Color SCOREBOARD_BG = new Color(60, 30, 15);
