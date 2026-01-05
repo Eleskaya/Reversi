@@ -57,7 +57,7 @@ public class BoardBackgroundPanel extends JPanel {
         g2.setPaint(gradient);
         g2.fillRect(0, 0, getWidth(), getHeight());
 
-        // 3. APpply texture overlay
+        // 3. Apply texture overlay
         // Use pre-generated image to create a repeating pattern
         TexturePaint tp = new TexturePaint(feltTexture, new Rectangle(0, 0, 64, 64));
         g2.setPaint(tp);

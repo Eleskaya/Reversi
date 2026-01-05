@@ -47,16 +47,6 @@ public class UIConstants {
     // 4. Decorations
     public static final Color STAR_POINTS= new Color(0,0,0,90);
 
-    // --- DISC RENDERER (3D lighting) ---
-    // Black disc
-    public static final Color B_MAIN = new Color(30,30,30);
-    public static final Color B_HIGHLIGHT = new Color(80,80,80);
-    public static final Color B_SHADOW = new Color(0,0,0);
-    // White disc
-    public static final Color W_MAIN = new Color(230,230,230);
-    public static final Color W_HIGHLIGHT = new Color(255,255,255);
-    public static final Color W_SHADOW = new Color(160,160,160);
-
     // --- AWARDS / DIALOGS
     // Gold (winner)
     public static final Color GOLD_DARK = new Color(180,140,50);
