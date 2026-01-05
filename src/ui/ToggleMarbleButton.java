@@ -3,14 +3,12 @@ package ui;
 import java.awt.*;
 
 public class ToggleMarbleButton extends MarbleButton {
+
     private boolean isSelected = false;
-    // A greenish overlay color to indicate selection
-    private final Color selectedTint = new Color(40, 100, 40, 100);
 
     public ToggleMarbleButton(String text) {
         super(text);
-        // Make font slightly smaller for settings buttons so they fit in a row
-        setFont(new Font("Times New Roman", Font.BOLD, 16));
+        setFont(UIConstants.FONT_MARBLE_BUTTON_SETTINGS);
     }
 
     public void setSelected(boolean b) {
@@ -33,11 +31,11 @@ public class ToggleMarbleButton extends MarbleButton {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
             // Draw an "inner shadow" or Tint to show it is pressed/active
-            g2.setColor(selectedTint);
+            g2.setColor(UIConstants.TOGGLE_TINT);
             g2.fillRect(0, 0, getWidth(), getHeight());
 
             // Add a gold border to highlight selection
-            g2.setColor(new Color(255, 215, 0)); // Gold
+            g2.setColor(UIConstants.TOGGLE_BORDER);
             g2.setStroke(new BasicStroke(2));
             g2.drawRect(1, 1, getWidth()-3, getHeight()-3);
 

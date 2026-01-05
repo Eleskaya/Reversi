@@ -26,7 +26,7 @@ public class MarbleButton extends JButton {
         setContentAreaFilled(false);
         setFocusPainted(false);
         setForeground(UIConstants.MARBLE_TEXT);
-        setFont(UIConstants.MARBLE_BUTTON_FONT);
+        setFont(UIConstants.FONT_MARBLE_BUTTON_MENU);
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
         // Styling the border

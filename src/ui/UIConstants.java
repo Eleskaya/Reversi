@@ -70,14 +70,18 @@ public class UIConstants {
     public static final Color MARBLE_TEXT = new Color(30,30,30);
     public static final Color MARBLE_FOREGROUND = new Color(40,40,45);
 
+    // --- TOGGLE BUTTONS ---
+    public static final Color TOGGLE_TINT = new Color(40, 100, 40, 100);
+    public  static final Color TOGGLE_BORDER = new Color(255, 215, 0);
+
     // --- FONTS ---
     public static final Font FONT_TITLE = new Font("Segoe UI", Font.BOLD, 24);
     public static final Font FONT_NORMAL = new Font("Segoe UI", Font.PLAIN, 14);
     public static final Font FONT_SCORE = new Font("Monospaced", Font.BOLD, 28);
-    public static final Font MARBLE_BUTTON_FONT = new Font("Times New Roman", Font.BOLD, 20);
+    public static final Font FONT_MARBLE_BUTTON_MENU = new Font("Times New Roman", Font.BOLD, 20);
+    public static final Font FONT_MARBLE_BUTTON_SETTINGS = new Font("Times New Roman", Font.BOLD, 16);
     public static final Font COORDINATES_FONT = new Font("SansSerif", Font.BOLD, 12);
     public static final Font FONT_MAIN_MENU = new Font("Serif", Font.BOLD, 64);
-
     public static final Font FONT_DIALOG_TITLE = new Font("Serif", Font.BOLD, 32);
     public static final Font FONT_DIALOG_BODY = new Font("SansSerif", Font.BOLD, 22);
 
