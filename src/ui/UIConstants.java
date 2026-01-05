@@ -23,6 +23,8 @@ public class UIConstants {
     // --- SCOREBOARD ---
     public static final Color SCOREBOARD_BG = new Color(60, 30, 15);
     public static final Color TEXT_GOLD = new Color(255, 215,0);
+    public static final Color SCOREBOARD_BORDER = new Color(200, 160, 50);
+    public static final Color TEXT_VS = new Color(200, 200, 200, 100);
 
     // --- BOARD THEMES ---
     // 1. Wood style
@@ -84,6 +86,8 @@ public class UIConstants {
     public static final Font FONT_MAIN_MENU = new Font("Serif", Font.BOLD, 64);
     public static final Font FONT_DIALOG_TITLE = new Font("Serif", Font.BOLD, 32);
     public static final Font FONT_DIALOG_BODY = new Font("SansSerif", Font.BOLD, 22);
+    public static final Font FONT_VS = new Font("Serif", Font.BOLD, 24);
+    public static final Font FONT_PLAYER_NAME = new Font("SansSerif", Font.BOLD, 16);
 
     // --- WINDOW DIMENSIONS ---
     public static final int WINDOW_WIDTH = 900;
