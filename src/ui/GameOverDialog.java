@@ -1,18 +1,32 @@
 package ui;
 
+import model.GameSettings;
 import javax.swing.*;
 import java.awt.*;
 
 public class GameOverDialog extends JDialog {
-    private final int blackScore;
-    private final int whiteScore;
+
+    // Store player data
+    private final String p1Name;
+    private final String p2Name;
+    private final int p1Score;
+    private final int p2Score;
+    private final boolean p1IsBlack; // To know which icon to draw
+
     private final Runnable onRematch;
 
-    public GameOverDialog(JFrame parent, int blackScore, int whiteScore, Runnable onRematch) {
+    public GameOverDialog(JFrame parent, int blackScore, int whiteScore, String p1Name, String p2Name, Runnable onRematch) {
         super(parent, "Game ended", true); // true makes it modal (blocks input)
-        this.blackScore = blackScore;
-        this.whiteScore = whiteScore;
+        this.p1Name = p1Name;
+        this.p2Name = p2Name;
         this.onRematch = onRematch;
+
+        // Map colors to players
+        GameSettings s = GameSettings.getInstance();
+        this.p1IsBlack = (s.player1Color == GameSettings.PlayerColor.BLACK);
+
+        this.p1Score = (p1IsBlack) ? blackScore : whiteScore;
+        this.p2Score = (p1IsBlack) ? whiteScore : blackScore;
 
         setUndecorated(true); // Removes standard OS window borders
         setBackground(new Color(0,0,0,0)); // Transparent background for custom shape
@@ -26,7 +40,7 @@ public class GameOverDialog extends JDialog {
     private class AwardPanel extends JPanel {
 
         // Layout constants
-        private static final Dimension DIALOG_SIZE = new Dimension(450, 300);
+        private static final Dimension DIALOG_SIZE = new Dimension(500, 300);
         private static final Dimension ICON_SIZE = new Dimension(45, 45);
 
         // Buttons size
@@ -49,12 +63,6 @@ public class GameOverDialog extends JDialog {
             JPanel centerPanel = new JPanel(new GridBagLayout());
             centerPanel.setOpaque(false);
 
-            // Score text
-            String scoreText = String.format("Black  %d  -  %d  White", blackScore, whiteScore);
-            JLabel scoreLabel = new JLabel(scoreText);
-            scoreLabel.setFont(UIConstants.FONT_DIALOG_BODY);
-            scoreLabel.setForeground(UIConstants.DIALOG_TEXT_BODY);
-
             // Winner icon
             JLabel iconLabel = new JLabel() {
                 @Override
@@ -63,19 +71,29 @@ public class GameOverDialog extends JDialog {
                     Graphics2D g2 = (Graphics2D) g;
                     g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-                    int size = Math.min(getWidth(), getHeight());
+                    int d = Math.min(getWidth(), getHeight());
+                    int size = d - 8; // makes disc icon fit the panel
 
-                    if (blackScore > whiteScore) {
-                        DiscRenderer.drawDisc(g2, 0, 0, size, Color.BLACK);
+                    int x = (getWidth() - size) / 2;
+                    int y = (getHeight() - size) / 2;
+
+                    Color winnerColor;
+                    if (p1Score > p2Score) {
+                        winnerColor = p1IsBlack ? Color.BLACK : Color.WHITE;
+                    } else if (p2Score > p1Score) {
+                        winnerColor = p1IsBlack ? Color.WHITE : Color.BLACK;
+                    } else {
+                        winnerColor = Color.GRAY;
                     }
-                    else if (whiteScore > blackScore) {
-                        DiscRenderer.drawDisc(g2, 0, 0, size, Color.WHITE);
+
+                    if (winnerColor ==  Color.GRAY) {
+                        g2.setColor(Color.GRAY);
+                        g2.fillOval(x, y, size, size);
+                        g2.setColor(new Color(0,0,0,50));
+                        g2.drawOval(x, y, size, size);
                     }
                     else {
-                        g2.setColor(Color.GRAY);
-                        g2.fillOval(0, 0, size, size);
-                        g2.setColor(new Color(0,0,0,50));
-                        g2.drawOval(0, 0, size, size);
+                        DiscRenderer.drawDisc(g2, x, y, size, winnerColor);
                     }
                 }
                 @Override
@@ -83,6 +101,12 @@ public class GameOverDialog extends JDialog {
                     return ICON_SIZE;
                 }
             };
+
+            String scoreText = String.format("%s (%d)  -  (%d) %s", p1Name, p1Score, p2Score, p2Name);
+
+            JLabel scoreLabel = new JLabel(scoreText, SwingConstants.CENTER);
+            scoreLabel.setFont(UIConstants.FONT_DIALOG_BODY);
+            scoreLabel.setForeground(UIConstants.DIALOG_TEXT_BODY);
 
             GridBagConstraints gbc = new GridBagConstraints();
             gbc.gridx = 0;
@@ -116,8 +140,8 @@ public class GameOverDialog extends JDialog {
         }
 
         private String getWinnerTitle() {
-            if (blackScore > whiteScore) return "BLACK WINS";
-            if (whiteScore > blackScore) return "WHITE WINS";
+            if (p1Score > p2Score) return p1Name.toUpperCase() + " WINS";
+            if (p2Score > p1Score) return p2Name.toUpperCase() + " WINS";
             return "DRAW";
         }
 
@@ -131,7 +155,7 @@ public class GameOverDialog extends JDialog {
 
             // 1. Draw plate background
             Color darkMetal, lightMetal;
-            if (blackScore == whiteScore) { // Draw: silver
+            if (p1Score == p2Score) { // Draw: silver
                 darkMetal = UIConstants.SILVER_DARK;
                 lightMetal = UIConstants.SILVER_LIGHT;
             } else { // Winner: gold

@@ -215,17 +215,24 @@ public class BoardPanel extends JPanel {
     }
 
     private void handleGameOver() {
-        int black = board.getPieceCount(Board.BLACK);
-        int white = board.getPieceCount(Board.WHITE);
+        int blackCount = board.getPieceCount(Board.BLACK);
+        int whiteCount = board.getPieceCount(Board.WHITE);
 
         // Find the parent window to center the dialog
         JFrame topFrame = (JFrame) SwingUtilities.getWindowAncestor(this);
 
+        // Dynamic naming logic
+        GameSettings s = GameSettings.getInstance();
+        String p1Name = "Player 1";
+        String p2Name = (s.gameType == GameSettings.GameType.PVE) ? "CPU" : "Player 2";
+
         // Create and show the custom dialog
         GameOverDialog dialog = new GameOverDialog(
                 topFrame,
-                black,
-                white,
+                blackCount,
+                whiteCount,
+                p1Name,
+                p2Name,
                 this::resetGame // the rematch action
         );
 
