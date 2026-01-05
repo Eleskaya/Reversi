@@ -8,13 +8,28 @@ import java.util.Random;
 
 public class MarbleButton extends JButton {
 
+    // --- TEXTURE CONFIGURATION ---
+    private static final int TEXTURE_BLOB_COUNT = 20;
+    private static final int TEXTURE_MAX_SIZE = 40;
+    private static final int TEXTURE_MIN_SIZE = 20;
+    private static final int TEXTURE_ALPHA = 120;
+
+    private static final Color CLOUD_OVERLAY = new Color(
+            UIConstants.CLOUD_COLOR.getRed(),
+            UIConstants.CLOUD_COLOR.getGreen(),
+            UIConstants.CLOUD_COLOR.getBlue(),
+            TEXTURE_ALPHA
+    );
+
     public MarbleButton(String text) {
         super(text);
         setContentAreaFilled(false);
         setFocusPainted(false);
-        setForeground(UIConstants.MARBLE_FOREGROUND);
+        setForeground(UIConstants.MARBLE_TEXT);
         setFont(UIConstants.MARBLE_BUTTON_FONT);
+        setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
+        // Styling the border
         Border outer = BorderFactory.createLineBorder(UIConstants.DARKER_BORDER, 1);
         Border inner = BorderFactory.createEmptyBorder(8, 15, 8, 15);
         setBorder(BorderFactory.createCompoundBorder(outer, inner));
@@ -36,13 +51,15 @@ public class MarbleButton extends JButton {
         g2.setColor(UIConstants.IVORY_BASE);
         g2.fillRect(0, 0, w, h);
 
+
+        // --- LAYER 2: Subsurface "Clouding" (Soft blobs) ---
         // Use text hashcode to ensure the pattern is static for each specific button
         Random rand = new Random(getText().hashCode());
 
-        // --- LAYER 2: Subsurface "Clouding" (Soft blobs) ---
-        g2.setColor(new Color(UIConstants.CLOUD_COLOR.getRed(), UIConstants.CLOUD_COLOR.getGreen(), UIConstants.CLOUD_COLOR.getBlue(), 120));
-        for (int i = 0; i < 20; i++) {
-            int blobSize = rand.nextInt(40) + 20;
+        g2.setColor(CLOUD_OVERLAY);
+
+        for (int i = 0; i < TEXTURE_BLOB_COUNT; i++) {
+            int blobSize = rand.nextInt(TEXTURE_MAX_SIZE) + TEXTURE_MIN_SIZE;
             int x = rand.nextInt(w + 20) - 10;
             int y = rand.nextInt(h + 20) - 10;
             g2.fill(new Ellipse2D.Double(x - blobSize / 2.0, y - blobSize / 2.0, blobSize, blobSize));
