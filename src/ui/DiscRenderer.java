@@ -56,7 +56,7 @@ public class DiscRenderer {
                 theme,
                 MultipleGradientPaint.CycleMethod.NO_CYCLE
         );
-   
+
         g2.setPaint(p);
         g2.fillOval(x, y, size, size);
 
