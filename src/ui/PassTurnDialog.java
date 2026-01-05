@@ -28,11 +28,12 @@ public class PassTurnDialog extends JDialog {
             centerPanel.setOpaque(false);
 
             JLabel lblTitle = new JLabel(title, SwingConstants.CENTER);
-            lblTitle.setFont(new Font("Serif", Font.BOLD, 28));
+            lblTitle.setFont(UIConstants.FONT_DIALOG_TITLE);
             lblTitle.setForeground(getTextColor());
 
+            // Use HTML for multiline centering
             JLabel lblMsg = new JLabel("<html><center>" + message + "</center></html>", SwingConstants.CENTER);
-            lblMsg.setFont(new Font("SansSerif", Font.PLAIN, 16));
+            lblMsg.setFont(UIConstants.FONT_DIALOG_BODY);
             lblMsg.setForeground(getTextColor());
 
             centerPanel.add(lblTitle);
@@ -70,28 +71,27 @@ public class PassTurnDialog extends JDialog {
 
             // Check style setting
             GameSettings.BoardStyle style = GameSettings.getInstance().currentStyle;
+            Paint bgPaint;
+            Color borderColor;
 
             if (style == GameSettings.BoardStyle.MODERN_METAL) {
                 // --- METAL STYLE ---
-                GradientPaint gp = new GradientPaint(0, 0, UIConstants.METAL_LIGHT, w, h, UIConstants.METAL_DARK);
-                g2.setPaint(gp);
-                g2.fillRoundRect(5,5,w-10,h-10,20,20);
-
-                // Blue/cyan border
-                g2.setColor(UIConstants.METAL_BORDER);
-                g2.setStroke(new BasicStroke(2));
-                g2.drawRoundRect(5,5,w-10,h-10,20,20);
+                bgPaint = new GradientPaint(0, 0, UIConstants.METAL_LIGHT, w, h, UIConstants.METAL_DARK);
+                borderColor = UIConstants.METAL_BORDER;
             } else {
                 // --- WOOD STYLE ---
-                GradientPaint gp = new GradientPaint(0, 0, UIConstants.WOOD_LIGHT, w, h, UIConstants.WOOD_DARK);
-                g2.setPaint(gp);
-                g2.fillRoundRect(5,5,w-10,h-10,20,20);
-
-                // Gold border
-                g2.setColor(UIConstants.WOOD_BORDER);
-                g2.setStroke(new BasicStroke(2));
-                g2.drawRoundRect(5,5,w-10,h-10,20,20);
+                bgPaint = new GradientPaint(0, 0, UIConstants.WOOD_LIGHT, w, h, UIConstants.WOOD_DARK);
+                borderColor = UIConstants.WOOD_BORDER;
             }
+
+            // Draw background
+            g2.setPaint(bgPaint);
+            g2.fillRoundRect(5,5,w-10,h-10,20,20);
+
+            // Draw border
+            g2.setColor(borderColor);
+            g2.setStroke(new BasicStroke(2));
+            g2.drawRoundRect(5,5,w-10,h-10,20,20);
         }
     }
 }
