@@ -82,6 +82,7 @@ public class UIConstants {
     public static final Font FONT_SCORE = new Font("Monospaced", Font.BOLD, 28);
     public static final Font MARBLE_BUTTON_FONT = new Font("Times New Roman", Font.BOLD, 20);
     public static final Font COORDINATES_FONT = new Font("SansSerif", Font.BOLD, 12);
+    public static final Font FONT_MAIN_MENU = new Font("Serif", Font.BOLD, 64);
     // --- WINDOW DIMENSIONS ---
     public static final int WINDOW_WIDTH = 900;
     public static final int WINDOW_HEIGHT = 700;

@@ -7,7 +7,10 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
 
-public class MainMenuPanel extends BoardBackgroundPanel{
+public class MainMenuPanel extends BoardBackgroundPanel {
+
+    private static final Dimension BUTTON_SIZE = new Dimension(250, 50);
+
     public MainMenuPanel(ActionListener onNewGame, ActionListener onLoadGame, ActionListener onSettings, ActionListener onHelp, ActionListener onExit){
         setLayout(new GridBagLayout()); // Centers elements
 
@@ -17,7 +20,7 @@ public class MainMenuPanel extends BoardBackgroundPanel{
         titlePanel.setLayout(new BoxLayout(titlePanel, BoxLayout.Y_AXIS));
 
         JLabel title = new JLabel("REVERSI", SwingConstants.CENTER);
-        title.setFont(new Font("Serif", Font.BOLD, 64));
+        title.setFont(UIConstants.FONT_MAIN_MENU);
         title.setForeground(UIConstants.ACCENT_COLOR);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
@@ -57,8 +60,8 @@ public class MainMenuPanel extends BoardBackgroundPanel{
 
     private void addButton(JPanel panel, String text, ActionListener action){
         MarbleButton btn = new MarbleButton(text);
-        btn.setPreferredSize(new Dimension(250, 50));
-        btn.setMaximumSize(new Dimension(250, 50)); // enforce size in BoxLayout
+        btn.setPreferredSize(BUTTON_SIZE);
+        btn.setMaximumSize(BUTTON_SIZE); // enforce size in BoxLayout
         btn.setAlignmentX(Component.CENTER_ALIGNMENT);
         btn.addActionListener(action);
         panel.add(btn);
