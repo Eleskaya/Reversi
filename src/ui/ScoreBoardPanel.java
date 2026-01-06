@@ -2,9 +2,7 @@ package ui;
 
 import javax.swing.*;
 import java.awt.*;
-import ui.DiscRenderer;
 import model.GameSettings;
-import ui.UIConstants;
 
 public class ScoreBoardPanel extends JPanel {
     private JLabel lblP1Name;
@@ -14,8 +12,10 @@ public class ScoreBoardPanel extends JPanel {
 
     public ScoreBoardPanel(String p1Name, String p2Name) {
         setBackground(UIConstants.SCOREBOARD_BG);
+
+        // Compound border: matte (gold line at bottom) + empty (padding)
         setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0,0,2,0, new Color(200,160,50)),
+                BorderFactory.createMatteBorder(0,0,2,0, UIConstants.SCOREBOARD_BORDER),
                 BorderFactory.createEmptyBorder(10,20,10,20)
         ));
         setLayout(new BorderLayout());
@@ -23,10 +23,11 @@ public class ScoreBoardPanel extends JPanel {
         // Player 1 section (pass true to indicate this is player 1)
         JPanel p1 = createPlayerSection(p1Name, true);
 
-        // Center VS label
+        // Center "VS" label
         JLabel vsLabel = new JLabel("VS");
-        vsLabel.setForeground(new Color(200,200,200,100));
-        vsLabel.setFont(new Font("Serif", Font.BOLD, 24));
+        vsLabel.setForeground(UIConstants.TEXT_VS);
+        vsLabel.setFont(UIConstants.FONT_VS);
+
         JPanel centerWrapper = new JPanel();
         centerWrapper.setOpaque(false);
         centerWrapper.add(vsLabel);
@@ -37,7 +38,6 @@ public class ScoreBoardPanel extends JPanel {
         add(p1, BorderLayout.WEST);
         add(centerWrapper, BorderLayout.CENTER);
         add(p2, BorderLayout.EAST);
-
     }
 
     public void updateNames(String name1, String name2) {
@@ -47,20 +47,18 @@ public class ScoreBoardPanel extends JPanel {
         repaint();
     }
 
-    // REMOVED 'Color discColor' parameter
-    // ADDED logic to fetch color dynamically
     private JPanel createPlayerSection(String name, boolean isPlayer1) {
         JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
         p.setOpaque(false);
 
-        // The icon component
+        // Dynamic disc icon component
         JComponent discIcon = new JComponent() {
             @Override
             public Dimension getPreferredSize() { return new Dimension(40, 40); }
 
             @Override
             protected void paintComponent(Graphics g) {
-                // 1. DYNAMICALLY CHECK SETTINGS EVERY TIME WE PAINT
+                // 1. Dynamically check settings every at every repaint
                 GameSettings s = GameSettings.getInstance();
 
                 // Determine player 1's color preference
@@ -78,45 +76,50 @@ public class ScoreBoardPanel extends JPanel {
         };
 
         JLabel lblName = new JLabel(name);
-        lblName.setForeground(Color.WHITE);
-        lblName.setFont(new Font("SansSerif", Font.BOLD, 16));
+        lblName.setForeground(UIConstants.TEXT_COLOR);
+        lblName.setFont(UIConstants.FONT_PLAYER_NAME);
+
         if (isPlayer1) lblP1Name = lblName; else lblP2Name = lblName;
 
         JLabel lblScore = new JLabel("2");
         lblScore.setForeground(UIConstants.TEXT_GOLD);
         lblScore.setFont(UIConstants.FONT_SCORE);
+
         if (isPlayer1) lblP1Score = lblScore; else lblP2Score = lblScore;
 
         p.add(discIcon);
+
         JPanel textStack = new JPanel(new GridLayout(2, 1));
         textStack.setOpaque(false);
         textStack.add(lblName);
         textStack.add(lblScore);
+
         p.add(textStack);
 
         return p;
     }
 
     /**
-     * Updates the displayed scores.
-     * @param p1 Score for player 1 (black)
-     * @param p2 Score for player 2 (white)
+     * Updates the displayed scores and maps counts to the player based on settings.
+     * @param blackCount Score for player with black discs
+     * @param whiteCount Score for player with white discs
      */
-    public void updateScores(int p1, int p2) {
-        // Update text
-        lblP1Score.setText(String.valueOf(p1));
-        lblP2Score.setText(String.valueOf(p2));
+    public void updateScores(int blackCount, int whiteCount) {
+        GameSettings s = GameSettings.getInstance();
 
-        // Highlight the leader
-        if (p1 > p2) {
-            lblP1Score.setForeground(UIConstants.ACCENT_COLOR);
-            lblP2Score.setForeground(Color.WHITE);
-        } else if (p2 > p1) {
-            lblP1Score.setForeground(Color.WHITE);
-            lblP2Score.setForeground(UIConstants.ACCENT_COLOR);
-        } else {
-            lblP1Score.setForeground(UIConstants.ACCENT_COLOR);
-            lblP2Score.setForeground(UIConstants.ACCENT_COLOR);
-        }
+        // 1. Map counts to players
+        int p1Score = (s.player1Color == GameSettings.PlayerColor.BLACK) ? blackCount : whiteCount;
+        int p2Score = (s.player1Color == GameSettings.PlayerColor.BLACK) ? whiteCount : blackCount;
+
+        // 2. Update text
+        lblP1Score.setText(String.valueOf(p1Score));
+        lblP2Score.setText(String.valueOf(p2Score));
+
+        // 3. Highlight the leader if they are winning or both if tied
+        lblP1Score.setForeground(p1Score >= p2Score ? UIConstants.ACCENT_COLOR : UIConstants.TEXT_COLOR);
+        lblP2Score.setForeground(p2Score >= p1Score ? UIConstants.ACCENT_COLOR : UIConstants.TEXT_COLOR);
+
+        // Force repaint to update the disc icons if colors changed
+        repaint();
     }
 }
