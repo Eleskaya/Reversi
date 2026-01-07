@@ -9,9 +9,9 @@ import model.GameSettings;
 public class BoardBackgroundPanel extends JPanel {
 
     // Constants for texture generation
-    private static final int TEXTURE_SIZE = 64;
-    private static final int NOISE_BASE_ALPHA = 10;
-    private static final int NOISE_VARIANCE = 20;
+    private static final int TEXTURE_SIZE       = 64;
+    private static final int NOISE_BASE_ALPHA   = 10;
+    private static final int NOISE_VARIANCE     = 20;
 
     private BufferedImage feltTexture;
 

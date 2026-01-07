@@ -11,7 +11,13 @@ public class MainMenuPanel extends BoardBackgroundPanel {
 
     private static final Dimension BUTTON_SIZE = new Dimension(250, 50);
 
-    public MainMenuPanel(ActionListener onNewGame, ActionListener onLoadGame, ActionListener onSettings, ActionListener onHelp, ActionListener onExit){
+    public MainMenuPanel(
+            ActionListener onNewGame,
+            ActionListener onLoadGame,
+            ActionListener onSettings,
+            ActionListener onHelp,
+            ActionListener onExit) {
+
         setLayout(new GridBagLayout()); // Centers elements
 
         // 1. Title section
@@ -58,7 +64,8 @@ public class MainMenuPanel extends BoardBackgroundPanel {
         add(buttonPanel, gbc);
     }
 
-    private void addButton(JPanel panel, String text, ActionListener action){
+    private void addButton(JPanel panel, String text, ActionListener action) {
+
         MarbleButton btn = new MarbleButton(text);
         btn.setPreferredSize(BUTTON_SIZE);
         btn.setMaximumSize(BUTTON_SIZE); // enforce size in BoxLayout

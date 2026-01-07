@@ -33,9 +33,6 @@ public class BoardPanel extends JPanel {
 
     /**
      * Handles the user interaction cycle.
-     *
-     * NOTE: some variables have been removed or redesigned to accomodate variation of dimensions
-     * due to the introduction of the board frame.
      */
     private void handleInput(int x, int y) {
         // Block input if it's cpu turn
@@ -178,7 +175,13 @@ public class BoardPanel extends JPanel {
         }
     }
 
-    private void drawGhostPiece(Graphics2D g2, int x, int y, int size, Color baseColor) {
+    private void drawGhostPiece(
+            Graphics2D g2,
+            int x,
+            int y,
+            int size,
+            Color baseColor) {
+
         int padding = size / 3; // smaller than a real piece
 
         // Create a transparent version of the player's color
@@ -196,7 +199,13 @@ public class BoardPanel extends JPanel {
         g2.fillOval(x + padding, y + padding, size - 2 * padding, size - 2 * padding);
     }
 
-    private void drawPiece(Graphics2D g2, int x, int y, int size, int playerID) {
+    private void drawPiece(
+            Graphics2D g2,
+            int x,
+            int y,
+            int size,
+            int playerID) {
+
         int padding = size / 8; // Leave some space around the piece
         int discSize = size - 2 * padding;
 
@@ -286,9 +295,9 @@ public class BoardPanel extends JPanel {
                 
                 // Control stays with current player.
                 // IMPORTANT: in PvE if CPU (P2) has no moves, control comes back to Human (P1).
-                // If human (P1) has no moves, control goes back to CPU P2).
+                // If human (P1) has no moves, control goes back to CPU (P2).
 
-                // If we are in PvE and it was the human's turn (P1), and P2 had no moves,
+                // If we are in PvE, and it was the human's turn (P1), and P2 had no moves,
                 // it remains P1's turn. We don't need to do anything.
 
                 // BUT, if it was CPU's turn (P2) and human (P1) has no moves,
@@ -329,7 +338,13 @@ public class BoardPanel extends JPanel {
         }
     }
 
-    private void drawFrame(Graphics2D g2, int x, int y, int w, int h) {
+    private void drawFrame(
+            Graphics2D g2,
+            int x,
+            int y,
+            int w,
+            int h) {
+
         // 1. Check the style setting
        GameSettings.BoardStyle style = GameSettings.getInstance().currentStyle;
 
@@ -357,9 +372,16 @@ public class BoardPanel extends JPanel {
     /**
      * Helper method to draw a themed frame
      */
-    private void drawThemedFrame(Graphics2D g2, int x, int y, int w, int h,
-                                 Color gradLight, Color gradDark,
-                                 Color outerBorder, Color innerShadow) {
+    private void drawThemedFrame(
+            Graphics2D g2,
+            int x,
+            int y,
+            int w,
+            int h,
+            Color gradLight,
+            Color gradDark,
+            Color outerBorder,
+            Color innerShadow) {
 
         // 1. Background gradient
         GradientPaint framePaint = new GradientPaint(x, y, gradLight, x+w, y+h, gradDark);
@@ -375,7 +397,13 @@ public class BoardPanel extends JPanel {
         g2.drawRect(x + FRAME_SIZE, y + FRAME_SIZE, w - (FRAME_SIZE * 2), h - (FRAME_SIZE * 2));
 
     }
-    private void drawCoordinates(Graphics2D g2, int startX, int startY, int cellSize, int boardSize) {
+    private void drawCoordinates(
+            Graphics2D g2,
+            int startX,
+            int startY,
+            int cellSize,
+            int boardSize) {
+
         // 1. Choose text color based on style
         GameSettings.BoardStyle style = GameSettings.getInstance().currentStyle;
 

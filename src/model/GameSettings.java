@@ -17,18 +17,18 @@ public class GameSettings {
     private static GameSettings instance;
 
     // --- ENUMS ---
-    public enum Theme {GREEN_FELT, RED_VELVET, BLUE_BAIZE}
-    public enum BoardStyle {CLASSIC_WOOD, MODERN_METAL}
+    public enum Theme       {GREEN_FELT, RED_VELVET, BLUE_BAIZE}
+    public enum BoardStyle  {CLASSIC_WOOD, MODERN_METAL}
     public enum PlayerColor {BLACK, WHITE}
-    public enum Difficulty {EASY, MEDIUM, HARD}
-    public enum GameType {PVP, PVE}
+    public enum Difficulty  {EASY, MEDIUM, HARD}
+    public enum GameType    {PVP, PVE}
 
     // --- STATE VARIABLES WITH DEFAULTS ---
-    public Theme currentTheme = Theme.GREEN_FELT;
-    public BoardStyle currentStyle = BoardStyle.CLASSIC_WOOD;
+    public Theme currentTheme       = Theme.GREEN_FELT;
+    public BoardStyle currentStyle  = BoardStyle.CLASSIC_WOOD;
     public PlayerColor player1Color = PlayerColor.BLACK;
-    public Difficulty difficulty = Difficulty.MEDIUM;
-    public GameType gameType = GameType.PVE;
+    public Difficulty difficulty    = Difficulty.MEDIUM;
+    public GameType gameType        = GameType.PVE;
 
     private GameSettings () {}
 
@@ -54,7 +54,7 @@ public class GameSettings {
         switch (currentTheme) {
             case RED_VELVET: return new Color[]{new Color(100, 20, 20), new Color(60, 10, 10)};
             case BLUE_BAIZE: return new Color[]{new Color(20, 40, 100), new Color(10, 20, 60)};
-            default: return new Color[]{new Color(40, 160, 60), new Color(20, 100, 40)}; // Green
+            default:         return new Color[]{new Color(40, 160, 60), new Color(20, 100, 40)};
         }
     }
 }

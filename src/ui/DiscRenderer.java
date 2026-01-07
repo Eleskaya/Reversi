@@ -34,7 +34,13 @@ public class DiscRenderer {
             new Color(0,0,0)     // shadow
     };
 
-    public static void drawDisc(Graphics2D g2, int x, int y, int size, Color color) {
+    public static void drawDisc(
+            Graphics2D g2,
+            int x,
+            int y,
+            int size,
+            Color color) {
+
         if (size <= 0) return;
 
         // 1. Drop shadow
@@ -45,8 +51,8 @@ public class DiscRenderer {
         Color[] theme = (color.equals(Color.WHITE) ? COLORS_WHITE : COLORS_BLACK);
 
         // 3. draw sphere (radial gradient)
-        Point2D center = new Point2D.Float(x+size/2.0f, y+size/2.0f);
-        Point2D focus = new Point2D.Float(x+size/3.0f, y+size/3.0f);
+        Point2D center  = new Point2D.Float(x+size/2.0f, y+size/2.0f);
+        Point2D focus   = new Point2D.Float(x+size/3.0f, y+size/3.0f);
 
         RadialGradientPaint p = new RadialGradientPaint(
                 center,

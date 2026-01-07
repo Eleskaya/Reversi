@@ -10,9 +10,9 @@ public class MarbleButton extends JButton {
 
     // --- TEXTURE CONFIGURATION ---
     private static final int TEXTURE_BLOB_COUNT = 20;
-    private static final int TEXTURE_MAX_SIZE = 40;
-    private static final int TEXTURE_MIN_SIZE = 20;
-    private static final int TEXTURE_ALPHA = 120;
+    private static final int TEXTURE_MAX_SIZE   = 40;
+    private static final int TEXTURE_MIN_SIZE   = 20;
+    private static final int TEXTURE_ALPHA      = 120;
 
     private static final Color CLOUD_OVERLAY = new Color(
             UIConstants.CLOUD_COLOR.getRed(),

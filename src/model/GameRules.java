@@ -68,7 +68,15 @@ public class GameRules {
      * Helper: scans a specific direction for a "sandwich"
      * Logic: must find at least one opponent piece, followed by self piece.
      */
-    private static boolean checkDirection(Board board, int r, int c, int dRow, int dCol, int player, int opponent) {
+    private static boolean checkDirection(
+            Board board,
+            int r,
+            int c,
+            int dRow,
+            int dCol,
+            int player,
+            int opponent) {
+
         int rCurr = r + dRow;
         int cCurr = c + dCol;
         boolean foundOpponent = false;
@@ -118,7 +126,14 @@ public class GameRules {
      * Helper: walks down a direction and flips pieces until it hits the player's own piece.
      * This is safe because checkDirection returned true.
      */
-    private static void flipDirection(Board board, int r, int c, int dRow, int dCol, int player) {
+    private static void flipDirection(
+            Board board,
+            int r,
+            int c,
+            int dRow,
+            int dCol,
+            int player) {
+
         int rCurr = r + dRow;
         int cCurr = c + dCol;
 
@@ -167,7 +182,15 @@ public class GameRules {
         return totalFlips;
     }
 
-    private static int countDirection(Board board, int r, int c, int dRow, int dCol, int player, int opponent) {
+    private static int countDirection(
+            Board board,
+            int r,
+            int c,
+            int dRow,
+            int dCol,
+            int player,
+            int opponent) {
+
         int rCurr = r + dRow;
         int cCurr = c + dCol;
         int count = 0;

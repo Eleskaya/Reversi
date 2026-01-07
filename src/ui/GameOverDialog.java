@@ -15,7 +15,14 @@ public class GameOverDialog extends JDialog {
 
     private final Runnable onRematch;
 
-    public GameOverDialog(JFrame parent, int blackScore, int whiteScore, String p1Name, String p2Name, Runnable onRematch) {
+    public GameOverDialog(
+            JFrame parent,
+            int blackScore,
+            int whiteScore,
+            String p1Name,
+            String p2Name,
+            Runnable onRematch) {
+
         super(parent, "Game ended", true); // true makes it modal (blocks input)
         this.p1Name = p1Name;
         this.p2Name = p2Name;
@@ -40,12 +47,12 @@ public class GameOverDialog extends JDialog {
     private class AwardPanel extends JPanel {
 
         // Layout constants
-        private static final Dimension DIALOG_SIZE = new Dimension(500, 300);
-        private static final Dimension ICON_SIZE = new Dimension(45, 45);
+        private static final Dimension DIALOG_SIZE  = new Dimension(500, 300);
+        private static final Dimension ICON_SIZE    = new Dimension(45, 45);
 
         // Buttons size
         private static final Dimension BTN_REMATCH_SIZE = new Dimension(130,45);
-        private static final Dimension BTN_CLOSE_SIZE = new Dimension(110,45);
+        private static final Dimension BTN_CLOSE_SIZE   = new Dimension(110,45);
 
         public AwardPanel() {
             setPreferredSize(DIALOG_SIZE);

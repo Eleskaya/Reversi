@@ -17,8 +17,8 @@ public class SettingsPanel extends BoardBackgroundPanel {
     private GridBagConstraints gbc;
 
     // Dimensions for layout consistency
-    private static final Dimension DIM_BTN_SMALL = new Dimension(90, 40); // for rows with 3 buttons
-    private static final Dimension DIM_BTN_LARGE = new Dimension(137, 40); // for rows with 2 buttons
+    private static final Dimension DIM_BTN_SMALL         = new Dimension(90, 40);  // rows with 3 buttons
+    private static final Dimension DIM_BTN_LARGE         = new Dimension(137, 40); // rows with 2 buttons
     private static final Dimension DIM_BTN_BACK_SETTINGS = new Dimension(220, 50); // back button
     // Local font for section headers
     private static final Font FONT_LABEL = new Font("Segoe UI", Font.BOLD, 18);
@@ -203,7 +203,14 @@ public class SettingsPanel extends BoardBackgroundPanel {
      * @param onSelect Lambda to execute when clicked
      * @param <T> The type of setting (Enum)
      */
-    private <T> void addOption(JPanel panel, String label, T value, T currentSetting, Dimension size, Consumer<T> onSelect) {
+    private <T> void addOption(
+            JPanel panel,
+            String label,
+            T value,
+            T currentSetting,
+            Dimension size,
+            Consumer<T> onSelect) {
+
         ToggleMarbleButton btn = new ToggleMarbleButton(label);
         btn.setPreferredSize(size);
 
@@ -220,7 +227,12 @@ public class SettingsPanel extends BoardBackgroundPanel {
 
         panel.add(btn);
     }
-    private void addFormRow(JPanel panel, String labelText, Component buttons, int row) {
+    private void addFormRow(
+            JPanel panel,
+            String labelText,
+            Component buttons,
+            int row) {
+
         JLabel l = new JLabel(labelText);
         l.setForeground(UIConstants.TEXT_COLOR);
         l.setFont(FONT_LABEL);
