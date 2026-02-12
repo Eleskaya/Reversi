@@ -4,7 +4,6 @@ A modern, robust implementation of the classic board game Reversi (also known as
 This project features a polished 3D-style graphics, dynamic theming, and a clean MVC architecture.
 
 ![Gameplay](screenshots/gameplay.png)
-*(Place a screenshot of the board here)*
 
 ## Features
 
@@ -17,7 +16,7 @@ This project features a polished 3D-style graphics, dynamic theming, and a clean
 ### Visuals and GUI
 * **Custom rendering:** high quality 3D disc rendering using `Graphics2D` gradients and anti-aliasing (no image assets required).
 * **Personalized board frame:** switch between a classic wooden look or a modern metal one.
-* **Personalized background:** an elegant velvet look that comes in three colors (green, red, blue).
+* **Personalized themes:** an elegant velvet look that comes in three colors (green, red, blue).
 * **Procedural textures:** buttons feature a procedurally generated marble texture that remains consistent per instance.
 * **Animations**: interactive hover effects and visual/sound feedback for valid moves.
 
@@ -34,13 +33,11 @@ This project features a polished 3D-style graphics, dynamic theming, and a clean
 
 ## Screenshots
 
-| Main menu | Settings |
-|:---:|:---:|
+|           Main menu           |               Settings                |
+|:-----------------------------:|:-------------------------------------:|
 | ![Menu](screenshots/menu.png) | ![Settings](screenshots/settings.png) |
-
-| Wood theme | Metal theme |
-|:---:|:---:|
-| ![Wood](screenshots/wood.png) | ![Metal](screenshots/metal.png) |
+|        **Wood theme**         |            **Metal theme**            |
+| ![Wood](screenshots/wood.png) |    ![Metal](screenshots/metal.png)    |
 
 ## How to run
 
@@ -55,7 +52,13 @@ This project features a polished 3D-style graphics, dynamic theming, and a clean
 2.  Navigate to the project directory.
 3.  Compile and run:
     ```bash
+    # Create the output directory
+    mkdir -p bin
+    
+    # Compile the sources
     javac -d bin -sourcepath src src/main.GameMain.java
+    
+    # Run the game
     java -cp bin main.GameMain
     ```
     *(Or simply open the project in Intellij IDEA and run `main.GameMain`)*
@@ -64,9 +67,9 @@ This project features a polished 3D-style graphics, dynamic theming, and a clean
 
 ```text
 src/
+├── main/           # Application entry point
 ├── model/          # Game logic (board, rules, cpu)
 ├── ui/             # Reusable UI components (buttons, panels, constants)
-├── screens/        # Full-screen views (menu, settings, help)
-└── main.GameMain.java   # Entry point
+└── screens/        # Full-screen views (menu, settings, help)
 ```
 
