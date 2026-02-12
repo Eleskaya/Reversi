@@ -55,10 +55,10 @@ This project features a polished 3D-style graphics, dynamic theming, and a clean
 2.  Navigate to the project directory.
 3.  Compile and run:
     ```bash
-    javac -d bin -sourcepath src src/GameMain.java
-    java -cp bin GameMain
+    javac -d bin -sourcepath src src/main.GameMain.java
+    java -cp bin main.GameMain
     ```
-    *(Or simply open the project in Intellij IDEA and run `GameMain`)*
+    *(Or simply open the project in Intellij IDEA and run `main.GameMain`)*
 
 ## Project structure
 
@@ -67,6 +67,6 @@ src/
 ├── model/          # Game logic (board, rules, cpu)
 ├── ui/             # Reusable UI components (buttons, panels, constants)
 ├── screens/        # Full-screen views (menu, settings, help)
-└── GameMain.java   # Entry point
+└── main.GameMain.java   # Entry point
 ```
 

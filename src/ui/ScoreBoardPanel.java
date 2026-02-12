@@ -7,10 +7,12 @@ import model.GameSettings;
 public class ScoreBoardPanel extends JPanel {
     private JLabel lblP1Name;
     private JLabel lblP2Name;
+
     private JLabel lblP1Score;
     private JLabel lblP2Score;
 
     public ScoreBoardPanel(String p1Name, String p2Name) {
+        // 1. Panel setup
         setBackground(UIConstants.SCOREBOARD_BG);
 
         // Compound border: matte (gold line at bottom) + empty (padding)
@@ -20,26 +22,24 @@ public class ScoreBoardPanel extends JPanel {
         ));
         setLayout(new BorderLayout());
 
-        // Player 1 section (pass true to indicate this is player 1)
+        // 2. Player 1 section (left)
+        // Pass true to indicate this is player 1 (affects color logic)
         JPanel p1 = createPlayerSection(p1Name, true);
-
-        // Center "VS" label
-        JLabel vsLabel = new JLabel("VS");
-        vsLabel.setForeground(UIConstants.TEXT_VS);
-        vsLabel.setFont(UIConstants.FONT_VS);
-
-        JPanel centerWrapper = new JPanel();
-        centerWrapper.setOpaque(false);
-        centerWrapper.add(vsLabel);
-
-        // Player 2 section (pass false to indicate this is player 2)
-        JPanel p2 = createPlayerSection(p2Name, false);
-
         add(p1, BorderLayout.WEST);
-        add(centerWrapper, BorderLayout.CENTER);
+
+        // 3. VS label (center)
+        JPanel centerPanel = createVsPanel();
+        add(centerPanel, BorderLayout.CENTER);
+
+        // 4. Player 2 section (right)
+        // Pass false to indicate this is player 2 (affects color logic)
+        JPanel p2 = createPlayerSection(p2Name, false);
         add(p2, BorderLayout.EAST);
     }
 
+    /**
+     * Updates the names displayed on the scoreboard (e.g., switching "Player 2" to "CPU")
+     */
     public void updateNames(String name1, String name2) {
         lblP1Name.setText(name1);
         lblP2Name.setText(name2);
@@ -51,27 +51,17 @@ public class ScoreBoardPanel extends JPanel {
         JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
         p.setOpaque(false);
 
-        // Dynamic disc icon component
+        // 1. Create dynamic disc icon
         JComponent discIcon = new JComponent() {
             @Override
-            public Dimension getPreferredSize() { return new Dimension(40, 40); }
+            public Dimension getPreferredSize() {
+                return new Dimension(40, 40);
+            }
 
             @Override
             protected void paintComponent(Graphics g) {
-                // 1. Dynamically check settings every at every repaint
-                GameSettings s = GameSettings.getInstance();
-
-                // Determine player 1's color preference
-                Color p1Color = (s.player1Color == GameSettings.PlayerColor.BLACK) ? Color.BLACK : Color.WHITE;
-
-                // Determine player 2's color (always the opposite)
-                Color p2Color = (p1Color == Color.BLACK) ? Color.WHITE : Color.BLACK;
-
-                // Select the color for THIS icon
-                Color myColor = isPlayer1 ? p1Color : p2Color;
-
-                // 2. Draw using the renderer
-                DiscRenderer.drawDisc((Graphics2D)g, 0, 0, 36, myColor);
+                super.paintComponent(g);
+                drawPlayerIcon((Graphics2D) g, isPlayer1);
             }
         };
 
@@ -121,5 +111,36 @@ public class ScoreBoardPanel extends JPanel {
 
         // Force repaint to update the disc icons if colors changed
         repaint();
+    }
+
+    private JPanel createVsPanel() {
+        JLabel vsLabel = new JLabel("VS");
+        vsLabel.setForeground(UIConstants.TEXT_VS);
+        vsLabel.setFont(UIConstants.FONT_VS);
+
+        JPanel centerWrapper = new JPanel();
+        centerWrapper.setOpaque(false);
+        centerWrapper.add(vsLabel);
+        return centerWrapper;
+    }
+
+    /**
+     * Helper to render the correct color disc for the player
+     */
+    private void drawPlayerIcon(Graphics2D g2, boolean isPlayer1) {
+        // 1. Dynamically check settings every at every repaint
+        GameSettings s = GameSettings.getInstance();
+
+        // 2. Determine player 1's color preference
+        Color p1Color = (s.player1Color == GameSettings.PlayerColor.BLACK) ? Color.BLACK : Color.WHITE;
+
+        // 3. Determine player 2's color (always the opposite)
+        Color p2Color = (p1Color == Color.BLACK) ? Color.WHITE : Color.BLACK;
+
+        // 4. Select the color for THIS icon
+        Color myColor = isPlayer1 ? p1Color : p2Color;
+
+        // 5. Draw using the renderer
+        DiscRenderer.drawDisc(g2, 0, 0, 36, myColor);
     }
 }
