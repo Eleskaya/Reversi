@@ -3,10 +3,10 @@ package model;
 /**
  * Static utility class responsible for enforcing Reversi rules.
  * <p>
- *     <strong>Design choice (pure functions):</strong>
- *     The methods here are static and stateless. They take the board state as input
- *     and return a result without modifying the board.
- *     This makes testing easier and reduces side effects.
+ * <strong>Design choice (pure functions):</strong>
+ * The methods here are static and stateless. They take the board state as input
+ * and return a result without modifying the board.
+ * This makes testing easier and reduces side effects.
  * </p>
  */
 public class GameRules {
@@ -21,13 +21,12 @@ public class GameRules {
     // [x] is the central piece
     // its neighbors are the cells reachable by making ONE step from [x] following
     // any of the 8 directions (named as cardinal points of a compass for clarity)
-    // e.g the NORTH-WEST (N/W) neighbor is the one reachable by moving:
+    // e.g. the NORTH-WEST (N/W) neighbor is the one reachable by moving:
     // one row upwards (-1)
     // one column backwards (-1)
 
     private static final int[][] DIRECTIONS = {
             // Directions are listed below starting from NW and proceeding clockwise
-
             {-1, -1},   // N/W
             {-1, 0},    // N
             {-1, 1},    // N/E
@@ -41,9 +40,9 @@ public class GameRules {
     /**
      * Determines if a move is valid for the given player.
      * <p>
-     *     A move is valid if:
-     *     1. The cell is empty.
-     *     2. It "sandwiches" opponent pieces in at least one direction.
+     * A move is valid if:
+     * 1. The cell is empty.
+     * 2. It "sandwiches" opponent pieces in at least one direction.
      * </p>
      */
     public static boolean isValidMove(Board board, int r, int c, int player) {
@@ -68,13 +67,21 @@ public class GameRules {
      * Helper: scans a specific direction for a "sandwich"
      * Logic: must find at least one opponent piece, followed by self piece.
      */
-    private static boolean checkDirection(Board board, int r, int c, int dRow, int dCol, int player, int opponent) {
+    private static boolean checkDirection(
+            Board board,
+            int r,
+            int c,
+            int dRow,
+            int dCol,
+            int player,
+            int opponent) {
+
         int rCurr = r + dRow;
         int cCurr = c + dCol;
         boolean foundOpponent = false;
 
         while (board.isValidCell(rCurr, cCurr)) {
-            int piece = board.getPiece(rCurr, cCurr); // Check current piece
+            int piece = board.getPiece(rCurr, cCurr);
 
             if (piece == opponent) {
                 foundOpponent = true;
@@ -97,12 +104,14 @@ public class GameRules {
     /**
      * Executes the move: places the piece and flips captured opponent pieces.
      * <p>
-     *     <strong>Reusability:</strong> reused direction vectors to find and flip the pieces.
+     * <strong>Reusability:</strong> reused direction vectors to find and flip the pieces.
      * </p>
      */
     public static void processMove(Board board, int r, int c, int player) {
-        board.setPiece(r, c, player); // Place the piece
+        // 1. Place the piece
+        board.setPiece(r, c, player);
 
+        // 2. Capture pieces
         int opponent = getOpponent(player);
 
         // Check all 8 directions again to find pieces to flip
@@ -118,12 +127,21 @@ public class GameRules {
      * Helper: walks down a direction and flips pieces until it hits the player's own piece.
      * This is safe because checkDirection returned true.
      */
-    private static void flipDirection(Board board, int r, int c, int dRow, int dCol, int player) {
+    private static void flipDirection(
+            Board board,
+            int r,
+            int c,
+            int dRow,
+            int dCol,
+            int player) {
+
         int rCurr = r + dRow;
         int cCurr = c + dCol;
 
         while (board.getPiece(rCurr, cCurr) != player) {
             board.setPiece(rCurr, cCurr, player); // Flip piece
+
+            // Advance
             rCurr += dRow;
             cCurr += dCol;
         }
@@ -159,7 +177,7 @@ public class GameRules {
 
         // 2. Check all directions
         for (int[] dir : DIRECTIONS) {
-            // We reuse the logic, but we need to count manually here since
+            // Reuse the logic, but need to count manually here since
             // checkDirection just returns boolean.
             int flippable = countDirection(board, r, c, dir[0], dir[1], player, opponent);
             totalFlips += flippable;
@@ -167,13 +185,22 @@ public class GameRules {
         return totalFlips;
     }
 
-    private static int countDirection(Board board, int r, int c, int dRow, int dCol, int player, int opponent) {
+    private static int countDirection(
+            Board board,
+            int r,
+            int c,
+            int dRow,
+            int dCol,
+            int player,
+            int opponent) {
+
         int rCurr = r + dRow;
         int cCurr = c + dCol;
         int count = 0;
 
         while (board.isValidCell(rCurr, cCurr)) {
             int piece = board.getPiece(rCurr, cCurr);
+
             if (piece == opponent) {
                 count++;
             } else if (piece == player) {
@@ -181,6 +208,8 @@ public class GameRules {
             } else {
                 return 0; // Empty cell, invalid sandwich
             }
+
+            // Advance
             rCurr += dRow;
             cCurr += dCol;
         }

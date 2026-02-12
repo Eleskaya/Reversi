@@ -5,15 +5,17 @@ import java.util.Arrays;
 /**
  * Represents the 8x8 Reversi game board.
  * <p>
- *     <strong>High cohesion:</strong> this class is strictly responsible for maintaining
- *     the grid state and ensuring data integrity.
+ * <strong>High cohesion:</strong> this class is strictly responsible for maintaining
+ * the grid state and ensuring data integrity.
  * </p>
  */
 public class Board {
+
+    // --- Constants ---
     public static final int ROWS = 8;
     public static final int COLS = 8;
 
-    // REFACTOR: constants to avoid magic numbers
+    //Cell states
     public static final int EMPTY = 0;
     public static final int BLACK = 1;
     public static final int WHITE = 2;
@@ -26,10 +28,10 @@ public class Board {
     }
 
     private void initializeBoard() {
-        // Clear board
+        // 1. Clear board
         for (int[] row : grid) Arrays.fill(row, EMPTY);
 
-        // Standard Reversi setup (center 4 squares)
+        // 2. Standard Reversi setup (center 4 squares)
         int midRow = ROWS / 2;
         int midCol = COLS / 2;
 
@@ -42,8 +44,8 @@ public class Board {
     /**
      * Counts the number of pieces for a specific player.
      * <p>
-     *     The stream result is cast to {@code int} because the board size (64) is guaranteed
-     *     to fit in an integer.
+     * The stream result is cast to {@code int} because the board size (64) is guaranteed
+     * to fit in an integer.
      * </p>
      */
     public int getPieceCount(int playerID) {
@@ -53,9 +55,15 @@ public class Board {
                 .count();
     }
 
+    /**
+     * Retrieves the piece at the specified coordinates.
+     * @param r Row index
+     * @param c Column index
+     * @return The player id (0, 1 or 2), or -1 if the coordinates are invalid.
+     */
     public int getPiece(int r, int c) {
         if (!isValidCell(r, c)) {
-            return -1; // Return error code for invalid access
+            return -1;
         }
         return grid[r][c];
     }
@@ -71,7 +79,8 @@ public class Board {
     }
 
     /**
-     * Checks if a coordinate is within board boundaries
+     * Checks if a coordinate is within board boundaries.
+     * @return {@code true} if the row and column are inside the board
      */
     public boolean isValidCell(int r, int c) {
         return r >= 0 && r < ROWS && c >= 0 && c < COLS;
@@ -81,7 +90,6 @@ public class Board {
      * Resets the board to the initial state for a new game.
      */
     public void reset() {
-        // re-run initialization logic
         initializeBoard();
     }
 }

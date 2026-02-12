@@ -11,27 +11,28 @@ import java.awt.*;
 /**
  * The main application window.
  * <p>
- *     Extends {@link JFrame} to provide the native operating system window.
- *     It manages the high-level layout of the application.
+ * Extends {@link JFrame} to provide the native operating system window.
+ * It manages the high-level layout of the application.
  * </p>
  */
 public class GameFrame extends JFrame {
 
-    // Screen keys
+    // --- NAVIGATION KEYS ---
     private static final String CARD_MENU     = "Menu";
     private static final String CARD_GAME     = "Game";
     private static final String CARD_SETTINGS = "Settings";
     private static final String CARD_HELP     = "Help";
 
-    private  CardLayout cardLayout;
-    private  JPanel mainContainer;
+    // --- LAYOUT MANAGERS ---
+    private final CardLayout cardLayout;
+    private final JPanel mainContainer;
 
-    // Game components
-    private static ScoreBoardPanel scorePanel;
-    private static BoardPanel boardPanel; // Logic + rendering panel
+    // --- GAME COMPONENTS ---
+    private ScoreBoardPanel scorePanel;
+    private BoardPanel boardPanel;
 
     public GameFrame() {
-        setTitle("Reversi Game");
+        setTitle("Reversi");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(UIConstants.WINDOW_WIDTH, UIConstants.WINDOW_HEIGHT);
         setLocationRelativeTo(null); // Center on screen
@@ -46,53 +47,51 @@ public class GameFrame extends JFrame {
         initMenuScreens();
         initGameScreen();
 
-        // 3. Add to frame
+        // 3. Finalize
         add(mainContainer);
-
-        // 4. Start at menu
         showScreen(CARD_MENU);
     }
 
     private void initMenuScreens() {
-        // Main Menu
+        // A. Main menu (routing logic)
         MainMenuPanel menuPanel = new MainMenuPanel(
-                e -> startNewGame(),                 // new game
-                e -> showScreen(CARD_GAME),          // load game
-                e -> showScreen(CARD_SETTINGS),      // settings
-                e -> showScreen(CARD_HELP),          // help
-                e -> System.exit(0)            // exit
+                e -> startNewGame(),                 // New game
+                e -> showScreen(CARD_GAME),          // Load/resume
+                e -> showScreen(CARD_SETTINGS),      // Settings
+                e -> showScreen(CARD_HELP),          // Help
+                e -> System.exit(0)            // Exit
         );
         mainContainer.add(menuPanel, CARD_MENU);
 
-        // Settings
+        // B. Settings
         SettingsPanel settingsPanel = new SettingsPanel(cardLayout, mainContainer);
         mainContainer.add(settingsPanel, CARD_SETTINGS);
 
-        // Help
+        // C. Help
         HelpPanel helpPanel = new HelpPanel(e -> showScreen(CARD_MENU));
         mainContainer.add(helpPanel, CARD_HELP);
     }
+
     private void initGameScreen() {
-        // Wrapper with BorderLayout
+        // Wrapper with BorderLayout to organize the game view
         JPanel gameView = new JPanel(new BorderLayout());
 
-        // A. ScoreBoard (top)
+        // 1. ScoreBoard (top)
         scorePanel = new ScoreBoardPanel("Player 1", "Player 2");
         gameView.add(scorePanel, BorderLayout.NORTH);
 
-        // B. Game board (center) - wrapped in BackgroundPanel for texture
+        // 2. Game board (center) - wrapped in BackgroundPanel for texture
         BoardBackgroundPanel boardWrapper = new BoardBackgroundPanel();
         boardWrapper.setLayout(new GridBagLayout());
 
         Board boardModel = new Board();
         boardPanel = new BoardPanel(boardModel, scorePanel);
-
         boardPanel.setPreferredSize(new Dimension(500, 500)); // Fixed size board
 
         boardWrapper.add(boardPanel);
         gameView.add(boardWrapper, BorderLayout.CENTER);
 
-        // C. Back button (bottom)
+        // 3. Back button (bottom)
         BoardBackgroundPanel bottomPanel = new BoardBackgroundPanel(); // Reuse background
 
         MarbleButton btnBack = new MarbleButton("Pause / Menu");
@@ -102,7 +101,7 @@ public class GameFrame extends JFrame {
         bottomPanel.add(btnBack);
         gameView.add(bottomPanel, BorderLayout.SOUTH);
 
-        // Add the whole view to the card layout
+        // Add the assembled view to the card layout
         mainContainer.add(gameView, CARD_GAME);
     }
 
@@ -111,9 +110,9 @@ public class GameFrame extends JFrame {
     }
 
     private void startNewGame() {
-        // 1. Update names based on mode
+        // 1. Update names based on mode (PvP or PvE)
         boolean isPvE = (GameSettings.getInstance().gameType == GameSettings.GameType.PVE);
-        String p2Name =  isPvE ? "CPU" : "Player 2";
+        String p2Name = isPvE ? "CPU" : "Player 2";
 
         scorePanel.updateNames("Player 1", p2Name);
 
