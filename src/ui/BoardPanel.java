@@ -35,12 +35,27 @@ public class BoardPanel extends JPanel {
     }
 
     /**
+     * Helper to determine if the current turn belongs to the CPU.
+     * This fixes the bug where switching P1 color broke the turn logic.
+     */
+    private boolean isCpuTurn() {
+        GameSettings s = GameSettings.getInstance();
+        if (s.gameType != GameSettings.GameType.PVE) {
+            return false; // PVP means no CPU
+        }
+
+        // 1. Determine  which color represents the human (player 1)
+        int humanColor = (s.player1Color == GameSettings.PlayerColor.BLACK) ? Board.BLACK : Board.WHITE;
+
+        // 2. If color player is not human, it must be CPU
+        return currentPlayer != humanColor;
+    }
+    /**
      * Handles the user interaction cycle.
      */
     private void handleInput(int x, int y) {
         // 1. Block input if it's CPU turn
-        boolean isPvE = GameSettings.getInstance().gameType == GameSettings.GameType.PVE;
-        if (isPvE && currentPlayer == Board.WHITE) {
+        if (isCpuTurn()) {
             return; // Ignore clicks while CPU is thinking
         }
 
@@ -145,13 +160,13 @@ public class BoardPanel extends JPanel {
                 if (piece != Board.EMPTY) {
                     drawPiece(g2, x, y, cellSize, piece);
                 } else {
-                   // Check for ghost piece (valid move hint)
-                    boolean isHumanTurn = (GameSettings.getInstance().gameType == GameSettings.GameType.PVP) || (currentPlayer == Board.BLACK);
+                    // Check for ghost piece (valid move hint)
+                    // Only show hints if it is NOT the CPU's turn
 
-                    if (isHumanTurn && GameRules.isValidMove(board, r, c, currentPlayer)) {
-                        Color p1Color = (GameSettings.getInstance().player1Color == GameSettings.PlayerColor.BLACK) ? Color.BLACK : Color.WHITE;
-                        Color p2Color = (p1Color == Color.BLACK) ? Color.WHITE : Color.BLACK;
-                        Color ghostColor = (currentPlayer == 1) ? p1Color : p2Color;
+                    if (!isCpuTurn() && GameRules.isValidMove(board, r, c, currentPlayer)) {
+                        //Color p1Color = (GameSettings.getInstance().player1Color == GameSettings.PlayerColor.BLACK) ? Color.BLACK : Color.WHITE;
+                        //Color p2Color = (p1Color == Color.BLACK) ? Color.WHITE : Color.BLACK;
+                        Color ghostColor = (currentPlayer == Board.BLACK) ? Color.BLACK : Color.WHITE;
 
                         drawGhostPiece(g2, x, y, cellSize, ghostColor);
                     }
@@ -189,16 +204,18 @@ public class BoardPanel extends JPanel {
             int x,
             int y,
             int size,
-            int playerID) {
+            int pieceID) {
 
         int padding = size / 8;
         int discSize = size - 2 * padding;
 
-        GameSettings settings = GameSettings.getInstance();
-        Color p1Color = (settings.player1Color == GameSettings.PlayerColor.BLACK) ? Color.BLACK : Color.WHITE;
-        Color p2Color = (p1Color == Color.BLACK) ? Color.WHITE : Color.BLACK;
+        // FIX: absolute rendering.
+        // If the board says BLACK, draw BLACK. If WHITE, draw WHITE.
+        //GameSettings settings = GameSettings.getInstance();
+        //Color p1Color = (settings.player1Color == GameSettings.PlayerColor.BLACK) ? Color.BLACK : Color.WHITE;
+        //Color p2Color = (p1Color == Color.BLACK) ? Color.WHITE : Color.BLACK;
 
-        Color color = (playerID == 1) ? p1Color : p2Color;
+        Color color = (pieceID == Board.BLACK) ? Color.BLACK : Color.WHITE;
 
         DiscRenderer.drawDisc(g2, x + padding, y + padding, discSize, color);
     }
@@ -241,8 +258,7 @@ public class BoardPanel extends JPanel {
             currentPlayer = nextPlayer;
 
             // Trigger CPU if needed
-            boolean isPvE = GameSettings.getInstance().gameType == GameSettings.GameType.PVE;
-            if(isPvE && currentPlayer == Board.WHITE) {
+            if(isCpuTurn()) {
                 Timer timer = new Timer(1000, e -> performCpuMove());
                 timer.setRepeats(false);
                 timer.start();
@@ -268,8 +284,7 @@ public class BoardPanel extends JPanel {
 
             // Handle CPU "pass" edge case (if CPU passed, it's human's turn.
             // If human passes, it's CPU's turn).
-            boolean isPvE = GameSettings.getInstance().gameType == GameSettings.GameType.PVE;
-            if (isPvE && currentPlayer == Board.WHITE) {
+            if (isCpuTurn()) {
                 Timer retryTimer = new Timer(1000, e -> performCpuMove());
                 retryTimer.setRepeats(false);
                 retryTimer.start();
@@ -404,5 +419,19 @@ public class BoardPanel extends JPanel {
         currentPlayer = Board.BLACK;
         lastMove = null;
         updateGameState();
+
+        // FIX: if the CPU is black (because P1 chose white), the CPU must move first
+        if (isCpuTurn()) {
+            Timer timer = new Timer(1000, e -> performCpuMove());
+            timer.setRepeats(false);
+            timer.start();
+        }
+    }
+
+    /**
+     * Checks if a game is currently in progress (more than 4 pieces on board)
+     */
+    public boolean isGameInProgress() {
+        return (board.getPieceCount(Board.BLACK) + board.getPieceCount(Board.WHITE)) > 4;
     }
 }

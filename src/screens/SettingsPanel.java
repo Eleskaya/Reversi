@@ -3,6 +3,7 @@ package screens;
 import javax.swing.*;
 import java.awt.*;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import ui.MarbleButton;
 import ui.ToggleMarbleButton;
@@ -24,9 +25,12 @@ public class SettingsPanel extends BoardBackgroundPanel {
     private JPanel mainContainer;
     private GridBagConstraints gbc; // Reused for form rows
 
-    public SettingsPanel(CardLayout layout, JPanel container) {
+    private final Supplier<Boolean> gameActiveCheck;
+
+    public SettingsPanel(CardLayout layout, JPanel container, Supplier<Boolean> gameActiveCheck) {
         this.cardLayout = layout;
         this.mainContainer = container;
+        this.gameActiveCheck = gameActiveCheck;
 
         setLayout(new GridBagLayout());
         GameSettings settings = GameSettings.getInstance();
@@ -45,40 +49,30 @@ public class SettingsPanel extends BoardBackgroundPanel {
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
         // ==========================================
-        // SECTION 1: VISUALS
+        // SECTION 1: VISUALS (always allowed)
         // ==========================================
 
         // -- Board color (theme) --
         JPanel themePanel = createButtonContainer();
 
-        addOption(themePanel, "Green", GameSettings.Theme.GREEN_FELT, settings.currentTheme, DIM_BTN_SMALL,
+        addOption(themePanel, "Green", GameSettings.Theme.GREEN_FELT, settings.currentTheme, DIM_BTN_SMALL, false,
                 val -> settings.currentTheme = val);
-        addOption(themePanel, "Red", GameSettings.Theme.RED_VELVET, settings.currentTheme, DIM_BTN_SMALL,
+        addOption(themePanel, "Red", GameSettings.Theme.RED_VELVET, settings.currentTheme, DIM_BTN_SMALL, false,
                 val -> settings.currentTheme = val);
-        addOption(themePanel, "Blue", GameSettings.Theme.BLUE_BAIZE, settings.currentTheme, DIM_BTN_SMALL,
+        addOption(themePanel, "Blue", GameSettings.Theme.BLUE_BAIZE, settings.currentTheme, DIM_BTN_SMALL, false,
                 val -> settings.currentTheme = val);
 
         addFormRow(formPanel, "Theme: ", themePanel, 0);
 
-        // -- Player color --
-        JPanel colorPanel = createButtonContainer();
-
-        addOption(colorPanel, "Black", GameSettings.PlayerColor.BLACK, settings.player1Color, DIM_BTN_LARGE,
-                val -> settings.player1Color = val);
-        addOption(colorPanel, "White", GameSettings.PlayerColor.WHITE, settings.player1Color, DIM_BTN_LARGE,
-                val -> settings.player1Color = val);
-
-        addFormRow(formPanel, "Play as: ", colorPanel, 1);
-
         // -- Board style --
         JPanel stylePanel = createButtonContainer();
 
-        addOption(stylePanel, "Classic", GameSettings.BoardStyle.CLASSIC_WOOD, settings.currentStyle, DIM_BTN_LARGE,
+        addOption(stylePanel, "Classic", GameSettings.BoardStyle.CLASSIC_WOOD, settings.currentStyle, DIM_BTN_LARGE, false,
                 val -> settings.currentStyle = val);
-        addOption(stylePanel, "Modern", GameSettings.BoardStyle.MODERN_METAL, settings.currentStyle, DIM_BTN_LARGE,
+        addOption(stylePanel, "Modern", GameSettings.BoardStyle.MODERN_METAL, settings.currentStyle, DIM_BTN_LARGE, false,
                 val -> settings.currentStyle = val);
 
-        addFormRow(formPanel, "Board Style: ", stylePanel, 2);
+        addFormRow(formPanel, "Board Style: ", stylePanel, 1);
 
         // ==========================================
         // SEPARATOR
@@ -88,24 +82,34 @@ public class SettingsPanel extends BoardBackgroundPanel {
 
         GridBagConstraints sepGbc = new GridBagConstraints();
         sepGbc.gridx = 0;
-        sepGbc.gridy = 3;
+        sepGbc.gridy = 2;
         sepGbc.gridwidth = 2;
         sepGbc.fill = GridBagConstraints.HORIZONTAL;
         sepGbc.insets = new Insets(10, 10, 10, 10);
         formPanel.add(sep, sepGbc);
 
         // ==========================================
-        // SECTION 2: GAMEPLAY
+        // SECTION 2: GAMEPLAY (blocked if game active)
         // ==========================================
+
+        // -- Player color --
+        JPanel colorPanel = createButtonContainer();
+
+        addOption(colorPanel, "Black", GameSettings.PlayerColor.BLACK, settings.player1Color, DIM_BTN_LARGE, true,
+                val -> settings.player1Color = val);
+        addOption(colorPanel, "White", GameSettings.PlayerColor.WHITE, settings.player1Color, DIM_BTN_LARGE, true,
+                val -> settings.player1Color = val);
+
+        addFormRow(formPanel, "Play as: ", colorPanel, 3);
 
         // -- Difficulty --
         JPanel diffPanel = createButtonContainer();
 
-        addOption(diffPanel, "Easy", GameSettings.Difficulty.EASY, settings.difficulty, DIM_BTN_SMALL,
+        addOption(diffPanel, "Easy", GameSettings.Difficulty.EASY, settings.difficulty, DIM_BTN_SMALL, true,
                 val -> settings.difficulty = val);
-        addOption(diffPanel, "Medium", GameSettings.Difficulty.MEDIUM, settings.difficulty, DIM_BTN_SMALL,
+        addOption(diffPanel, "Medium", GameSettings.Difficulty.MEDIUM, settings.difficulty, DIM_BTN_SMALL, true,
                 val -> settings.difficulty = val);
-        addOption(diffPanel, "Hard", GameSettings.Difficulty.HARD, settings.difficulty, DIM_BTN_SMALL,
+        addOption(diffPanel, "Hard", GameSettings.Difficulty.HARD, settings.difficulty, DIM_BTN_SMALL, true,
                 val -> settings.difficulty = val);
 
         addFormRow(formPanel, "Difficulty: ", diffPanel, 4);
@@ -113,9 +117,9 @@ public class SettingsPanel extends BoardBackgroundPanel {
         // -- Game mode --
         JPanel modePanel = createButtonContainer();
 
-        addOption(modePanel, "CPU", GameSettings.GameType.PVE, settings.gameType, DIM_BTN_LARGE,
+        addOption(modePanel, "CPU", GameSettings.GameType.PVE, settings.gameType, DIM_BTN_LARGE, true,
                 val -> settings.gameType = val);
-        addOption(modePanel, "Human", GameSettings.GameType.PVP, settings.gameType, DIM_BTN_LARGE,
+        addOption(modePanel, "Human", GameSettings.GameType.PVP, settings.gameType, DIM_BTN_LARGE, true,
                 val -> settings.gameType = val);
 
         addFormRow(formPanel, "Opponent: ", modePanel, 5);
@@ -152,8 +156,8 @@ public class SettingsPanel extends BoardBackgroundPanel {
      * @param value The value this button represents (e.g. Theme.RED)
      * @param currentSetting The currently active setting (to check if selected)
      * @param size Preferred size of the button
+     * @param isCritical If TRUE, this setting cannot be changed while a game is active
      * @param onSelect Lambda to execute when clicked
-     * @param <T> The type of setting (Enum)
      */
     private <T> void addOption(
             JPanel panel,
@@ -161,6 +165,7 @@ public class SettingsPanel extends BoardBackgroundPanel {
             T value,
             T currentSetting,
             Dimension size,
+            boolean isCritical,
             Consumer<T> onSelect) {
 
         ToggleMarbleButton btn = new ToggleMarbleButton(label);
@@ -172,6 +177,18 @@ public class SettingsPanel extends BoardBackgroundPanel {
         }
 
         btn.addActionListener(e -> {
+
+            // 1. CHECK RESTRICTION
+            if (isCritical && gameActiveCheck.get()) {
+                // Show warning
+                JOptionPane.showMessageDialog(this,
+                        "You cannot change gameplay settings while a game is in progress.\n"+
+                        "Please finish the current game or start a new game to apply changes.",
+                        "Game in progress", JOptionPane.WARNING_MESSAGE);
+                return; // stop execution
+            }
+
+            // 2. NORMAL EXECUTION
             clearSelection(panel);
             btn.setSelected(true);
             onSelect.accept(value); // update the model
