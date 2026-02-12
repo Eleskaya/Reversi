@@ -44,8 +44,8 @@ public class GameFrame extends JFrame {
         mainContainer.setBackground(UIConstants.BG_COLOR);
 
         // 2. Initialize screens
-        initMenuScreens();
         initGameScreen();
+        initMenuScreens();
 
         // 3. Finalize
         add(mainContainer);
@@ -64,7 +64,11 @@ public class GameFrame extends JFrame {
         mainContainer.add(menuPanel, CARD_MENU);
 
         // B. Settings
-        SettingsPanel settingsPanel = new SettingsPanel(cardLayout, mainContainer);
+        SettingsPanel settingsPanel = new SettingsPanel(
+                cardLayout,
+                mainContainer,
+                () -> (boardPanel != null && boardPanel.isGameInProgress())
+        );
         mainContainer.add(settingsPanel, CARD_SETTINGS);
 
         // C. Help

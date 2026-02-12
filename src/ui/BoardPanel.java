@@ -427,4 +427,11 @@ public class BoardPanel extends JPanel {
             timer.start();
         }
     }
+
+    /**
+     * Checks if a game is currently in progress (more than 4 pieces on board)
+     */
+    public boolean isGameInProgress() {
+        return (board.getPieceCount(Board.BLACK) + board.getPieceCount(Board.WHITE)) > 4;
+    }
 }
